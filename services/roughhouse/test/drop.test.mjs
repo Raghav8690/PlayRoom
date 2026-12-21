@@ -6,6 +6,7 @@ import {Client, CloseCode} from '@colyseus/sdk'
 import {DropWorld, physicsReady, tickRate} from '../dist/physics.js'
 import {startServer} from '../dist/server.js'
 import {carousel, lift, slide, toys} from '../dist/fairground.js'
+import {seats} from '../dist/course.js'
 
 test('the capsule falls and settles on the top of the box after 90 fixed steps', async t => {
   await physicsReady
@@ -44,9 +45,10 @@ test('the rail stops a runner, jumps clear it and stale controls stop moving the
   const world = new DropWorld()
   t.after(() => world.dispose())
   walk(world, 0, 0)
+  const before = world.position.z
   world.drive(0, Number.NaN, false)
   world.step()
-  assert.equal(world.position.z, 0)
+  assert.ok(Math.abs(world.position.z-before)<1e-6)
   for (let i = 0; i < 33; i++) {
     world.drive(0, -1, false)
     world.step()
@@ -99,7 +101,7 @@ test('all four stars are reachable in one run and falling off the new edge reset
   }
   assert.equal(world.drop, 2)
   assert.equal(world.stars, 0)
-  assert.equal(world.position.x, 0)
+  assert.ok(Math.abs(world.position.x-seats[0].x)<.001)
   assert.equal(world.position.z, 0)
 })
 
@@ -308,4 +310,240 @@ test('two clients share a drop, tolerate a skipped sample and resume the same se
   await Promise.all([a.leave(), b.leave()])
   active.clear()
   await until(() => !matchMaker.getLocalRoomById(a.roomId), 'dispose after the last client leaves')
+})
+
+test('practice swaps pads, blocks passage through the partner and keeps the chosen seat on reset', async t => {
+  const world=await startCourse(t)
+  for (const seat of [1,0]) {
+    world.reset(seat)
+    for(let i=0;i<50;i++) world.step()
+    assert.ok(world.settled)
+    assert.ok(Math.abs(world.position.x-seats[seat].x)<.001)
+    assert.equal(world.props.nearby,seat)
+    const direction=Math.sign(seats[1-seat].x)
+    for(let i=0;i<35;i++) {
+      world.drive(direction,0,false)
+      world.step()
+    }
+    assert.ok(Math.abs(world.position.x-(seats[1-seat].x-direction*.54))<.04)
+    world.reset()
+    assert.equal(world.seat,seat)
+    for(let i=0;i<50;i++) world.step()
+  }
+})
+
+async function sparring(t) {
+  const world=await startCourse(t)
+  world.setSpar(true)
+  for (let n=0;n<36;n++) world.step()
+  const [a,b]=world.spar.fighters
+  const steps=n=>{while(n-->0) world.step()}
+  const approach=()=>{
+    for (let i=0;i<13;i++) {
+      world.spar.drive(0,{x:1,z:0,jump:false})
+      world.step()
+    }
+    world.spar.drive(0,{x:0,z:0,jump:false})
+    steps(8)
+  }
+  return {world,a,b,steps,approach}
+}
+
+test('a miss has recovery, a connecting push moves a resisting rival and a clash pushes both',async t=>{
+  const {world,a,b,steps,approach}=await sparring(t)
+  const fight=world.spar
+  fight.act(0,'push')
+  steps(1)
+  assert.equal(b.motion,'idle')
+  assert.equal(fight.snapshot(false).fighters[0].cooldown,21)
+  approach()
+  fight.act(0,'push')
+  fight.act(1,'push')
+  const start=a.body.translation().x
+  const other=b.body.translation().x
+  steps(1)
+  assert.equal(a.motion,'hit')
+  assert.equal(b.motion,'hit')
+  fight.drive(1,{x:-1,z:0,jump:false})
+  steps(8)
+  assert.ok(a.body.translation().x<start-.5)
+  assert.ok(b.body.translation().x>other+.5)
+})
+
+test('a lift raises a solid opponent gradually and a running throw adds forward momentum',async t=>{
+  const {world,a,b,steps,approach}=await sparring(t)
+  approach()
+  world.spar.act(0,'lift')
+  steps(3)
+  assert.equal(a.motion,'carry')
+  assert.ok(b.body.translation().y<.95)
+  steps(14)
+  assert.ok(b.body.translation().y>1.45)
+  for (let i=0;i<18;i++) {
+    world.spar.drive(0,{x:1,z:0,jump:false})
+    world.step()
+  }
+  assert.ok(a.body.linvel().x>4 && a.body.linvel().x<4.8)
+  world.spar.act(0,'push')
+  steps(1)
+  assert.equal(world.spar.snapshot(false).grip,0)
+  assert.ok(b.body.linvel().x>10 && b.body.linvel().y>3)
+  assert.equal(a.motion,'throw')
+  steps(45)
+  assert.ok(b.grounded)
+  world.setSpar(false)
+  steps(40)
+  assert.ok(!world.spar && world.settled)
+  assert.equal(world.props.nearby,0)
+})
+
+for (const counter of ['jump','push','reverse']) {
+  test('the lifted player can break a grip by using '+counter,async t=>{
+    const {world,a,b,steps,approach}=await sparring(t)
+    approach()
+    world.spar.act(0,'lift')
+    steps(1)
+    const fight=world.spar
+    for (let i=0;i<44;i++) {
+      fight.act(1,'push')
+      fight.drive(1,{x:0,z:i%2 ? -1:1,jump:true})
+      world.step()
+    }
+    assert.equal(fight.snapshot(false).grip,1)
+    assert.equal(fight.snapshot(false).secure,true)
+    steps(1)
+    assert.equal(fight.snapshot(false).secure,false)
+    for(let i=0;i<50 && a.motion==='carry';i++) {
+      if(counter==='push' && i%9===0) fight.act(1,'push')
+      fight.drive(1,{x:0,z:counter==='reverse' ? (i%12<6 ? 1:-1) : 0,jump:counter==='jump' && i%9===0})
+      world.step()
+    }
+    assert.equal(a.motion,'hit')
+    assert.equal(fight.snapshot(false).grip,0)
+    steps(30)
+    assert.ok(b.grounded)
+  })
+}
+
+test('sparring binds each tab to one fighter and hands an empty seat back to the bot',async t=>{
+  const server=await startServer(0)
+  const url='http://127.0.0.1:'+server.transport.server.address().port
+  const a=await new Client(url).joinOrCreate('drop_test')
+  const b=await new Client(url).joinOrCreate('drop_test')
+  let left,right
+  a.onMessage('snapshot',s=>{left=s})
+  b.onMessage('snapshot',s=>{right=s})
+  t.after(async()=>{
+    await a.leave()
+    await server.gracefullyShutdown(false)
+  })
+  await until(()=>left?.settled && right?.settled,'course ready')
+  b.send('spar',true)
+  await until(()=>left.duel && right.duel && left.settled && right.settled,'both fighters landed')
+  assert.equal(left.seat,0)
+  assert.equal(right.seat,1)
+  assert.equal(right.duel.bot,false)
+  b.send('drive',{x:-1,z:0,jump:false})
+  await until(()=>right.x<.7,'P2 moved left')
+  assert.ok(Math.abs(left.x-seats[0].x)<.02)
+  await b.leave()
+  await until(()=>left.duel?.bot,'bot takes over')
+  a.send('spar',false)
+  await until(()=>!left.duel && left.settled,'back to the course')
+})
+
+test('a standing throw clears three metres even without a run-up',async t=>{
+  const {world,b,steps,approach}=await sparring(t)
+  approach()
+  world.spar.act(0,'lift')
+  steps(20)
+  const origin=b.body.translation().x
+  world.spar.act(0,'push')
+  steps(1)
+  assert.ok(b.body.linvel().x>7 && b.body.linvel().x<8)
+  assert.equal(b.motion,'thrown')
+  for (let i=0;i<35 && !b.grounded;i++) {
+    assert.equal(b.motion,'thrown')
+    steps(1)
+  }
+  assert.ok(b.grounded)
+  assert.equal(b.motion,'roll')
+  world.spar.act(1,'strike')
+  steps(1)
+  assert.equal(b.motion,'roll')
+  steps(16)
+  assert.equal(b.motion,'idle')
+  assert.ok(b.body.translation().x>origin+3)
+})
+
+test('one strike input alternates a fast punch and a stronger kick, with recovery between taps',async t=>{
+  const {world,a,b,steps,approach}=await sparring(t)
+  approach()
+  const f=world.spar
+  f.act(0,'strike')
+  steps(1)
+  assert.equal(a.motion,'punch')
+  f.act(0,'strike')
+  steps(3)
+  assert.equal(b.motion,'idle')
+  assert.equal(a.nextStrike,'kick')
+  steps(1)
+  assert.equal(b.motion,'hit')
+  const jab=b.body.linvel().x
+  assert.ok(jab>1)
+  steps(14)
+  for (let i=0;i<8;i++) {
+    f.drive(0,{x:.5,z:0,jump:false})
+    steps(1)
+  }
+  f.drive(0,{x:0,z:0,jump:false})
+  steps(4)
+  f.act(0,'strike')
+  steps(6)
+  assert.equal(a.motion,'kick')
+  assert.equal(b.motion,'idle')
+  steps(1)
+  assert.equal(b.motion,'hit')
+  assert.ok(b.body.linvel().x>jab+1)
+  assert.equal(a.nextStrike,'punch')
+})
+
+test('a whiff cannot hit a distant fighter or damage a held partner',async t=>{
+  const {world,a,b,steps,approach}=await sparring(t)
+  world.spar.act(0,'strike')
+  steps(16)
+  assert.equal(b.motion,'idle')
+  assert.ok(Math.abs(b.body.translation().x-seats[1].x)<.01)
+  approach()
+  world.spar.act(0,'lift')
+  steps(14)
+  world.spar.act(0,'strike')
+  world.spar.act(1,'strike')
+  steps(8)
+  assert.equal(a.motion,'carry')
+  assert.equal(b.motion,'held')
+})
+
+test('the same grab and throw intents handle toys and opponents in Spar',async t=>{
+  const {world,a,b,steps,approach}=await sparring(t)
+  const grip={intent:'grip',yaw:0,pitch:0}
+  const release={...grip,intent:'throw'}
+  world.grab(0,grip)
+  world.grab(1,grip)
+  assert.equal(world.props.heldBy(a.body),0)
+  assert.equal(world.props.heldBy(b.body),1)
+  world.grab(1,release)
+  assert.equal(world.props.heldBy(b.body),null)
+  assert.equal(world.props.heldBy(a.body),0)
+  world.grab(0,release)
+  assert.equal(world.props.heldBy(a.body),null)
+  approach()
+  world.grab(0,grip)
+  steps(14)
+  assert.equal(a.motion,'carry')
+  assert.equal(b.motion,'held')
+  world.grab(0,release)
+  steps(1)
+  assert.equal(a.motion,'throw')
+  assert.equal(b.motion,'thrown')
 })

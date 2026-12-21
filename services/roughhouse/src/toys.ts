@@ -6,11 +6,13 @@ const identity = {x:0,y:0,z:0,w:1}
 const zero = {x:0,y:0,z:0}
 const solid = RAPIER.QueryFilterFlags.EXCLUDE_DYNAMIC
 
-/** The shared prototype has a single pair of hands. Held bodies leave the solver. */
+/** Held toys leave the solver until released. */
 export class ToyBox {
   private bodies: RAPIER.RigidBody[]
   private returns = toys.map(()=>0)
-  held: number | null = null
+  private hands = new Map<RAPIER.RigidBody,number>()
+  get held() { return this.heldBy(this.player) }
+  heldBy(player:RAPIER.RigidBody) { return this.hands.get(player) ?? null }
 
   constructor(private world: RAPIER.World, private player: RAPIER.RigidBody) {
     this.bodies=toys.map((toy,id)=>{
@@ -41,13 +43,14 @@ export class ToyBox {
   }
 
   reset() {
-    this.held=null
+    this.hands.clear()
     this.bodies.forEach((_,i)=>this.home(i))
   }
 
-  get nearby() {
-    if (this.held!==null) return null
-    const p=this.player.translation()
+  get nearby() { return this.near(this.player) }
+  near(player:RAPIER.RigidBody) {
+    if (this.heldBy(player)!==null) return null
+    const p=player.translation()
     let nearest: number | null=null, best=1.55
     for (const [id,body] of this.bodies.entries()) {
       if (!body.isEnabled()) continue
@@ -61,17 +64,17 @@ export class ToyBox {
     return nearest
   }
 
-  use(input:ToyAction) {
+  use(input:ToyAction, player=this.player) {
     if (!Number.isInteger(input?.id) || !Number.isFinite(input.yaw) || !Number.isFinite(input.pitch)) return
     const {action,id,yaw,pitch}=input
-    const p=this.player.translation()
+    const p=player.translation()
     if (action==='pick') {
-      if (this.nearby!==id) return
-      this.held=id
+      if (this.near(player)!==id) return
+      this.hands.set(player,id)
       this.bodies[id].setEnabled(false)
       return
     }
-    if (id!==this.held || (action!=='put' && action!=='throw')) return
+    if (id!==this.heldBy(player) || (action!=='put' && action!=='throw')) return
     const body=this.bodies[id], r=toys[id].radius
     const throwing=action==='throw'
     const offset=throwing ? 0 : .84
@@ -82,7 +85,7 @@ export class ToyBox {
     const hull=new RAPIER.Ball(r)
     if (this.world.intersectionWithShape(point,identity,hull,solid)) return
     if (!throwing && this.world.castShape(p,identity,{x:dx,y:0,z:dz},hull,0,offset,true,solid)) return
-    this.held=null
+    this.hands.delete(player)
     body.setTranslation(point,true)
     body.setRotation(identity,true)
     body.setLinvel(throwing ? launch(id,yaw,pitch) : zero,true)
@@ -91,8 +94,9 @@ export class ToyBox {
   }
 
   step(tick:number) {
+    const held=new Set(this.hands.values())
     for (const [id,body] of this.bodies.entries()) {
-      if (this.held===id) continue
+      if (held.has(id)) continue
       if (this.returns[id]) {
         if (tick<this.returns[id]) continue
         const toy=toys[id]

@@ -1,12 +1,12 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
-import type {DropSnapshot} from '../../../shared/roughhouse/drop'
+import type {DropSnapshot,FighterPose} from '../../../shared/roughhouse/drop'
 import {Shapes} from './shapes'
 import {attractions, course, goldenStar, playground} from './playground'
 import {addToys} from './toys'
 import {carousel} from '../../../services/roughhouse/src/fairground'
 import {controls, type Input} from './controls'
-import {arena, pieces, prizes} from '../../../services/roughhouse/src/course'
+import {arena, pieces, prizes, seats} from '../../../services/roughhouse/src/course'
 
 const tau = Math.PI * 2
 type Brush = CanvasRenderingContext2D
@@ -102,9 +102,24 @@ function floor() {
       c.fill()
       c.restore()
     }
-    for(const [r,colour,w] of [[1.11,'#9d94ed',.046],[.99,'#cdc0fc',.025]] as const) {
-      c.beginPath();c.arc(0,0,r,0,tau);c.strokeStyle=colour;c.lineWidth=w;c.stroke()
-    }
+    seats.forEach(({x,colour},i)=>{
+      c.save()
+      c.translate(x,0)
+      c.beginPath()
+      c.arc(0,0,.83,0,tau)
+      c.fillStyle='#342284'
+      c.fill()
+      c.lineWidth=.075
+      c.strokeStyle=colour
+      if (i===1) c.setLineDash([.34,.095])
+      c.stroke()
+      c.beginPath()
+      c.arc(0,0,.68,0,tau)
+      c.lineWidth=.022
+      c.strokeStyle='#fff3e3'
+      c.stroke()
+      c.restore()
+    })
     // Static soft contact shadows under the décor. Distances stay in metres.
     for (const p of pieces) {
       const {x, z} = p
@@ -122,14 +137,24 @@ function floor() {
   return top
 }
 
-function player() {
+function player(colour:string, index:number) {
   const s = new Shapes()
-  const colour = '#ff9211'
   s.puff([0,1.17,0],[.225,.23,.225],colour,32)
   s.puff([0,.964,0],[.113,.122,.113],colour)
   s.puff([0,.66,0],[.215,.337,.185],colour,24)
   const figure = new T.Group()
-  figure.add(s.mesh(82))
+  // Keep the badge and follow camera upright while the body rolls around its centre.
+  const pivot=new T.Group(), body=new T.Group()
+  pivot.position.y=.7
+  body.position.y=-.7
+  figure.add(pivot)
+  pivot.add(body)
+  const trunk=new T.Group()
+  const torso=s.mesh(82)
+  trunk.position.y=.53
+  torso.position.y=-.53
+  trunk.add(torso)
+  body.add(trunk)
   const limbs = [-1,1].map(side => {
     s.tube([[0,0,0],[side*.04,-.21,.003],[side*.047,-.432,.018]],.098,colour,10)
     s.puff([side*.047,-.432,.018],[.098,.098,.098],colour)
@@ -138,26 +163,153 @@ function player() {
     s.tube([[0,0,0],[side*.156,-.109,0],[side*.302,-.275,.031]],.103,colour,12)
     s.puff([side*.302,-.275,.031],[.104,.103,.104],colour)
     const arm = s.mesh(82)
-    arm.position.set(side*.085,.826,0)
+    arm.position.set(side*.085,.296,0)
     // Bent elbows outline the head, with the mittens touching the sides of the toy.
     s.tube([[side*.12,.81,0],[side*.394,1.08,.065],[side*.35,1.38,.05],[side*.259,1.55,.02]],.094,colour,18)
     s.puff([side*.259,1.55,.02],[.107,.114,.103],colour)
     const raised=s.mesh(82)
     raised.visible=false
-    figure.add(leg,arm,raised)
-    return {leg,arm,raised,side}
+    body.add(leg,raised)
+    trunk.add(arm)
+    return {leg,arm,raised,side,rest:new T.Vector3(side*.302,-.275,.031).normalize()}
   })
-  for (const child of figure.children) child.castShadow = true
+  body.traverse(child=>{child.castShadow=true})
   function pose(stride: number, airborne: boolean, carry: boolean) {
+    pivot.rotation.set(0,0,0)
+    pivot.position.y=.7
+    pivot.scale.setScalar(1)
+    trunk.rotation.set(0,0,0)
+    trunk.position.y=.53
     for (const {leg,arm,raised,side} of limbs) {
-      leg.rotation.x = side*stride*.61
+      leg.rotation.set(side*stride*.61,0,0)
+      leg.scale.setScalar(1)
+      arm.scale.setScalar(1)
+      arm.rotation.y=0
       raised.visible=carry
       arm.visible=!carry
       arm.rotation.x = -side*stride*.68
       arm.rotation.z = airborne ? side*.75 : 0
     }
   }
-  return {figure,pose}
+  function bounce(now:number,stride:number) {
+    const phase=now*.0046+index*2.2
+    const breath=Math.sin(phase)
+    pivot.position.y=.73+breath*.025+.055*stride*stride
+    pivot.rotation.z=.042*Math.sin(phase*.5)+.06*stride
+    trunk.rotation.x+=.035*Math.cos(phase)
+    for (const {arm,side} of limbs) arm.rotation.z+=side*(.09+.075*breath)
+  }
+  const map=paint(192,96,c=>{
+    c.fillStyle='#201945'
+    c.beginPath()
+    c.roundRect(5,5,182,86,40)
+    c.fill()
+    c.strokeStyle=colour
+    c.lineWidth=8
+    c.stroke()
+    c.fillStyle=colour
+    c.beginPath()
+    if(index===0) c.arc(44,48,19,0,tau)
+    else {c.moveTo(44,24); c.lineTo(67,67); c.lineTo(21,67)}
+    c.fill()
+    c.font='900 58px sans-serif'
+    c.fillStyle='white'
+    c.fillText('P'+(index+1),77,69)
+  })
+  const badge=new T.Sprite(new T.SpriteMaterial({map,depthWrite:false}))
+  badge.scale.set(.88,.44,1)
+  badge.position.y=1.8
+  figure.add(badge)
+  const dir=new T.Vector3(), rotation=new T.Quaternion()
+  let step=0
+  function fight(a:FighterPose,b:FighterPose,t:number,now:number,quiet:boolean) {
+    const dx=b.x-a.x,dz=b.z-a.z
+    const distance=Math.hypot(dx,dz)
+    const yaw=b.yaw-a.yaw
+    figure.rotation.y=a.yaw+Math.atan2(Math.sin(yaw),Math.cos(yaw))*t
+    figure.scale.setScalar(1)
+    figure.position.set(a.x+dx*t,T.MathUtils.lerp(a.y,b.y,t)-.7,a.z+dz*t)
+    const age=Math.max(0,b.age-2+2*t)
+    const pulse=Math.sin(Math.PI*Math.min(1,age/12))
+    const throwing=b.motion==='throw'
+    const release=T.MathUtils.smoothstep(age,0,5)
+    const push=throwing || b.motion==='push' || b.motion==='reach'
+    const thrown=b.motion==='thrown'
+    const roll=b.motion==='roll'
+    const punch=b.motion==='punch'
+    const kicking=b.motion==='kick'
+    const peak=punch ? 4:6
+    const extend=T.MathUtils.smoothstep(age,0,peak)*(1-T.MathUtils.smoothstep(age,peak,12))
+    const hit=b.motion==='hit' || thrown
+    const carry=b.motion==='carry'
+    const held=b.motion==='held' || b.motion==='escape'
+    const rise=carry ? T.MathUtils.smoothstep(age,0,11) : 0
+    const kick=held && !quiet ? Math.sin(now*.021) : 0
+    const bend=carry ? .18*Math.sin(rise*Math.PI)+.055 : push ? pulse*.085 : 0
+    const gait=quiet || hit || held ? 0 : Math.min(1,distance*4)*Math.sin(step+distance*t*5)
+    pose(gait,!b.grounded,b.held!==null)
+    trunk.position.y-=bend
+    trunk.rotation.x=throwing ? -.2*(1-release)+.48*pulse : hit ? -.58*pulse : push ? .38*pulse : held ? -.31 : carry ? .22-.42*rise : .12*Math.abs(gait)
+    trunk.rotation.z=kick*.15
+    if (!quiet && b.motion==='idle' && b.grounded) bounce(now,gait)
+    if (punch) {
+      trunk.rotation.x=.32*extend
+      trunk.rotation.y=-.48*extend
+    }
+    if (kicking) {
+      trunk.rotation.x=-.36*extend
+      trunk.rotation.z=.25*extend
+    }
+    if (thrown && !quiet) {
+      pivot.rotation.x=-.7*T.MathUtils.smoothstep(age,0,9)
+      trunk.rotation.x=-.14
+    }
+    if (roll) {
+      const progress=T.MathUtils.clamp(age/16,0,1)
+      const tuck=Math.sin(Math.PI*progress)
+      pivot.rotation.x=quiet ? 0 : -.7-(tau-.7)*(1-(1-progress)**1.55)
+      pivot.position.y=.7-.17*tuck
+      pivot.scale.y=1-.21*tuck
+      trunk.rotation.x=.56*tuck
+    }
+    for (const {leg,arm,rest,side} of limbs) {
+      leg.scale.y=1-bend*2
+      leg.rotation.z=side*(bend*1.4+(held ? .28:0))
+      if (held) leg.rotation.x=.46+side*kick*.67
+      if (hit) leg.rotation.x=side*pulse*.65
+      if (kicking) {
+        if (side===1) {
+          leg.rotation.x=-1.98*extend
+          leg.scale.y=1+.37*extend
+        }
+        arm.rotation.x=side*.85*extend
+        arm.rotation.z=side*.53*extend
+      }
+      if (punch) {
+        dir.set(side*.13,side===1 ? .03:.21,side===1 ? .56:.16)
+        arm.quaternion.identity().slerp(rotation.setFromUnitVectors(rest,dir.normalize()),extend)
+        arm.scale.setScalar(1+(side===1 ? .44:0)*extend)
+      }
+      if (roll) {
+        const tuck=Math.sin(Math.PI*Math.min(1,age/16))
+        leg.rotation.x=-1.22*tuck
+        arm.rotation.x=-1.56*tuck
+        arm.rotation.z=-side*.33*tuck
+      }
+      if (push || carry || held || hit) {
+        if (throwing) dir.set(side*.15,.66-.48*release,.66)
+        else if (carry) dir.set(side*.15,.05+.61*rise,.43+.23*rise)
+        else if (held) dir.set(side*.25,.16+side*kick*.32,b.motion==='escape' ? .48 : .23)
+        else if (hit) dir.set(side*.4,.41*pulse-.24,-.18*pulse)
+        else dir.set(side*.15,.14*pulse,.49)
+        const weight=throwing ? 1-T.MathUtils.smoothstep(age,6,12) : push || hit ? Math.min(1,pulse*2.3) : 1
+        arm.quaternion.identity().slerp(rotation.setFromUnitVectors(rest,dir.normalize()),weight)
+        arm.scale.setScalar(throwing ? 1+(.67-.32*release)*weight : carry ? 1.12+.55*rise : 1+.16*weight)
+      }
+    }
+    badge.position.y=b.held!==null ? 2.52 : held ? 1.75 : carry ? 1.55 : 1.8
+  }
+  return {figure,pose,badge,fight,bounce,advance:(distance:number)=>{step+=distance*5}}
 }
 
 export function mountArena(host: HTMLElement, input: Input) {
@@ -184,7 +336,13 @@ export function mountArena(host: HTMLElement, input: Input) {
   scene.add(new T.HemisphereLight(0xfffaf4,0xd6c1f5,1.48),sunlight,rim)
   const mat=new T.Mesh(new RoundedBoxGeometry(arena.width,.5,arena.depth,3,.22),new T.MeshPhongMaterial({color:0xff764b}))
   mat.position.y=-.255
-  const {figure,pose}=player()
+  const pair=seats.map(({colour,x},i)=>{
+    const avatar=player(colour,i)
+    avatar.figure.position.x=x
+    scene.add(avatar.figure)
+    return avatar
+  })
+  let {figure,pose,badge}=pair[0]
   const top=floor()
   const toys=playground()
   const {fixed,ride,canopy,basket,balloonTop,roof}=attractions()
@@ -195,7 +353,7 @@ export function mountArena(host: HTMLElement, input: Input) {
   top.receiveShadow=true
   for (const mesh of obstacles) mesh.castShadow=mesh.receiveShadow=true
   for (const toy of toys) toy.receiveShadow=true
-  scene.add(mat,top,...toys,...obstacles,...stars,figure,ride,basket)
+  scene.add(mat,top,...toys,...obstacles,...stars,ride,basket)
   const shadowMap=paint(128,128,c=>{
     const g=c.createRadialGradient(64,64,0,64,64,64)
     g.addColorStop(0,'#251754f0')
@@ -208,9 +366,13 @@ export function mountArena(host: HTMLElement, input: Input) {
   }))
   shadow.rotation.x=-Math.PI/2
   shadow.position.y=.008
-  scene.add(shadow)
+  const secondShadow=shadow.clone()
+  secondShadow.material=shadow.material.clone()
+  secondShadow.visible=false
+  scene.add(shadow,secondShadow)
+  let previous: DropSnapshot | undefined
   let current: DropSnapshot | undefined
-  const displayed=new T.Vector3(0,.7,0)
+  const displayed=new T.Vector3(seats[0].x,.7,0)
   const from=displayed.clone()
   const target=displayed.clone()
   const focus=new T.Vector3(), sightline=new T.Ray(), hit=new T.Vector3()
@@ -219,7 +381,9 @@ export function mountArena(host: HTMLElement, input: Input) {
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)')
   const controller=controls(canvas,draw,input)
   const {orbit}=controller
+  let idleFrame=0
   function draw() {
+    clearTimeout(idleFrame)
     if (!frame) frame=requestAnimationFrame(render)
   }
   function resize() {
@@ -241,7 +405,15 @@ export function mountArena(host: HTMLElement, input: Input) {
   function aim() {
     const {pitch, yaw, radius}=orbit
     const feet=figure.position.y
-    focus.set(displayed.x,1.35+feet*.92,displayed.z)
+    const home=seats[current?.seat ?? 0].x
+    const follow=T.MathUtils.smoothstep(Math.hypot(displayed.x-home,displayed.z),0,2.5)
+    focus.set(displayed.x-home*(1-follow),1.35+feet*.92,displayed.z)
+    if (current?.duel) {
+      const rival=pair[1-current.seat].figure.position
+      const blend=.5*(1-T.MathUtils.smoothstep(displayed.distanceTo(rival),3,7))
+      focus.set(displayed.x,feet+1.12,displayed.z).lerp(rival,blend)
+      focus.y+=1.12*blend
+    }
     const horizontal=Math.cos(pitch)*radius
     const dx=Math.sin(yaw), dz=Math.cos(yaw)
     // Lift the boom near the perimeter instead of passing through the backdrop.
@@ -274,8 +446,9 @@ export function mountArena(host: HTMLElement, input: Input) {
     })
     for (const star of stars) star.quaternion.copy(camera.quaternion)
   }
-  function render(now:number) {
+  function render() {
     frame=0
+    const now=performance.now()
     const t=T.MathUtils.clamp((now-received)*.015,0,1)
     displayed.lerpVectors(from,target,t)
     const feet=displayed.y-.7
@@ -292,23 +465,60 @@ export function mountArena(host: HTMLElement, input: Input) {
       balloonTop.position.y=basket.position.y+4.88
       boxes[boxes.length-1].setFromObject(balloonTop).expandByScalar(.15)
       props.render(current,t,displayed,orbit.yaw,orbit.pitch)
-      if (current.held!==null) figure.rotation.y=orbit.yaw+Math.PI
-      else if (run>.005) figure.rotation.y=Math.atan2(dx,dz)
-      pose(reduced.matches || run<.005 ? 0 : Math.sin(stride+run*t*4.5),!current.settled,current.held!==null)
+      if (current.duel) {
+        for (const [i,b] of current.duel.fighters.entries()) {
+          const a=previous?.duel?.fighters[i] ?? b
+          pair[i].fight(a,b,t,now,reduced.matches)
+          pair[i].badge.visible=orbit.pitch<1 && (i===current.seat || !current.duel.close || current.duel.grip>0)
+        }
+      } else {
+        badge.position.y=current.held===null ? 1.8 : 2.52
+        badge.visible=Math.hypot(displayed.x,displayed.z)<3 && orbit.pitch<1
+        pair[1-current.seat].badge.visible=badge.visible
+        if (current.held!==null) figure.rotation.y=orbit.yaw+Math.PI
+        else if (run>.005) figure.rotation.y=Math.atan2(dx,dz)
+        const gait=reduced.matches || run<.005 ? 0 : Math.sin(stride+run*t*4.5)
+        pose(gait,!current.settled,current.held!==null)
+        const parked=pair[1-current.seat]
+        parked.pose(0,false,false)
+        if (!reduced.matches) {
+          parked.bounce(now,0)
+          if (current.settled && current.held===null) pair[current.seat].bounce(now,gait)
+        }
+      }
+    }
+    secondShadow.visible=false
+    if (current?.duel) {
+      const other=pair[1-current.seat].figure.position
+      secondShadow.visible=other.y>=-.05 && Math.abs(other.z)<arena.depth/2
+      secondShadow.position.set(other.x,.008,other.z)
+      secondShadow.material.opacity=Math.max(0,.86-Math.max(other.y,0)*.18)
+      secondShadow.scale.setScalar(1+other.y*.17)
     }
     shadow.position.set(displayed.x,.008,displayed.z)
     shadow.visible=feet>=-.05 && Math.abs(displayed.z)<arena.depth/2
-    shadow.material.opacity=.86-Math.max(feet,0)*.18
+    shadow.material.opacity=Math.max(0,.86-Math.max(feet,0)*.18)
     shadow.scale.setScalar(1+feet*.17)
     aim()
     renderer.render(scene,camera)
     if (t<1 || settle<1) draw()
+    else if (!reduced.matches && current && !current.duel) idleFrame=window.setTimeout(draw,45)
   }
   return {
     controller,
     update(next:DropSnapshot) {
       if (current && next.tick<=current.tick) return
-      if (current?.settled && next.settled && next.drop===current.drop && next.height===current.height &&
+      if (next.seat!==current?.seat || (!!current?.duel!==!!next.duel)) {
+        pair[next.seat].pose(0,false,false)
+        const parked=pair[1-next.seat]
+        parked.figure.position.set(seats[1-next.seat].x,0,0)
+        parked.figure.rotation.y=0
+        parked.figure.scale.setScalar(1)
+        parked.badge.position.y=1.8
+        parked.pose(0,false,false)
+        ;({figure,pose,badge}=pair[next.seat])
+      }
+      if (!next.duel && current?.settled && next.settled && next.drop===current.drop && next.height===current.height &&
           next.held===current.held && next.basket===current.basket && next.nearby===current.nearby &&
           next.z > -5 && next.props.every((p,i)=>p===current?.props[i] ||
             p?.every((value,j)=>value===current?.props[i]?.[j])) &&
@@ -321,25 +531,38 @@ export function mountArena(host: HTMLElement, input: Input) {
         return
       }
       if (current && !current.settled && next.settled) lastLanding=performance.now()
-      props.update(next)
-      fromHeight=basket.position.y
-      stars.forEach((star,i)=>{star.visible=!(next.stars & (1<<i))})
+      // A slow frame can span several packets. Always interpolate the latest pair
+      // so the avatar and its supporting platform share the same simulation time.
+      const prior=current && next.drop===current.drop && next.tick===current.tick+2 ? current : next
+      if (current?.duel && previous?.duel) {
+        for (const [i,f] of current.duel.fighters.entries()) {
+          const p=previous.duel.fighters[i]
+          pair[i].advance(Math.hypot(f.x-p.x,f.z-p.z))
+        }
+      }
+      previous=prior
+      props.update(prior,next)
+      fromHeight=prior.basket
+      stars.forEach((star,i)=>{star.visible=!next.duel && !(next.stars & (1<<i))})
       stride+=Math.hypot(target.x-from.x,target.z-from.z)*4.5
       target.set(next.x,next.height,next.z)
-      if (next.drop!==current?.drop) {
-        figure.rotation.y=0
-        from.copy(target)
-      } else from.copy(displayed)
+      if (next.drop!==current?.drop) figure.rotation.y=0
+      from.set(prior.x,prior.height,prior.z)
       current=next
       received=performance.now()
       draw()
     },
     dispose() {
       controller.dispose()
+      clearTimeout(idleFrame)
       cancelAnimationFrame(frame)
       observer.disconnect()
       canvas.removeEventListener('webglcontextrestored',draw)
       scene.traverse(obj=>{
+        if (obj instanceof T.Sprite) {
+          obj.material.map?.dispose()
+          obj.material.dispose()
+        }
         if(obj instanceof T.Mesh){
           obj.geometry.dispose()
           obj.material.map?.dispose()

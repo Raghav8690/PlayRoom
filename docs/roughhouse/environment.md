@@ -2,7 +2,7 @@
 
 [Build plan](README.md) · [Character scale](characters.md) · [Physics](physics.md) · [Animation cues](animation.md)
 
-**First view.** A chunky orange toy lands on the stitched purple rug. A crowned castle and curved blue slide mark north. A striped carousel and padded steps sit to the left, a gold-rimmed pink ball pit to the right. The rainbow arch marks south. Clouds separate the turquoise foam floor from the perimeter. [See the local arena](drop-test.png).
+**First view.** Tangerine (P1) and Sky (P2) start on opposite sides of the stitched rug. Their pads are at X = ±1.42 m, Z = 0. A solid circle marks P1 and a dashed ring marks P2. Numbered badges show a circle or triangle so colour is optional. A crowned castle and curved blue slide mark north. A striped carousel and padded steps sit to the left, a gold-rimmed pink ball pit to the right. The rainbow arch marks south. Clouds separate the turquoise foam floor from the perimeter. [See the local arena](drop-test.png).
 
 The indoor soft-play reference sets the material direction. Use glossy vinyl, soft highlights, a matte rug and candy colours against a bright sky. The [procedural playground](../../src/games/roughhouse/playground.ts) groups the skyline and fairground into static meshes. Obstacles are separate so they can fade when they obscure the toy.
 

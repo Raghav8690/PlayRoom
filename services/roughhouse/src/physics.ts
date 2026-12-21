@@ -1,12 +1,14 @@
 import RAPIER from '@dimforge/rapier3d-compat'
-import {arena, pieces, prizes} from './course.js'
+import {arena, pieces, prizes, seats} from './course.js'
 import {carousel} from './fairground.js'
+import type {GrabInput} from '../../../shared/roughhouse/drop.js'
+import {Spar} from './spar.js'
 import {Rides} from './rides.js'
 import {ToyBox} from './toys.js'
 
 export const physicsReady = RAPIER.init()
 export const tickRate = 30
-const start = {x: 0, y: 4.6, z: 0}
+const start = {x: seats[0].x, y: 4.6, z: 0}
 const radius = .27
 const halfHeight = .43
 const speed = 5.1
@@ -15,6 +17,10 @@ const speed = 5.1
 export class DropWorld {
   private world = new RAPIER.World({x: 0, y: -18, z: 0})
   private body: RAPIER.RigidBody
+  private partner: RAPIER.RigidBody
+  spar?: Spar
+  bot = -1
+  seat: 0 | 1 = 0
   readonly rides: Rides
   readonly props: ToyBox
   private targetX = 0
@@ -43,6 +49,10 @@ export class DropWorld {
     this.world.createCollider(
       shape.capsule(halfHeight, radius).setFriction(0).setMass(32).setRestitution(.08), this.body
     )
+    // In practice the other figure holds its pad and can block a runner or a ball.
+    this.partner = this.world.createRigidBody(RAPIER.RigidBodyDesc.fixed()
+      .lockRotations().setTranslation(seats[1].x,halfHeight+radius,0))
+    this.world.createCollider(shape.capsule(halfHeight,radius).setMass(32).setFriction(0),this.partner)
     this.rides = new Rides(this.world)
     this.props = new ToyBox(this.world, this.body)
   }
@@ -59,9 +69,46 @@ export class DropWorld {
     if (jump && this.settled) this.jump = true
   }
 
-  reset() {
+  grab(seat:0|1, input:GrabInput) {
+    if ((input?.intent!=='grip' && input?.intent!=='throw') ||
+        !Number.isFinite(input.yaw) || !Number.isFinite(input.pitch)) return
+    const fighter=this.spar?.fighters[seat]
+    if (fighter?.motion==='held' || fighter?.motion==='escape' ||
+        fighter?.motion==='roll' || fighter?.motion==='thrown') return
+    if (fighter?.motion==='carry') {
+      this.spar?.act(seat,input.intent==='throw' ? 'push' : 'lift')
+      return
+    }
+    const player=fighter?.body ?? this.body
+    const held=this.props.heldBy(player)
+    if (held!==null) {
+      this.props.use({...input,action:input.intent==='throw' ? 'throw' : 'put',id:held},player)
+    } else if (input.intent==='grip') {
+      if (this.spar?.canLift(seat)) this.spar.act(seat,'lift')
+      else {
+        const nearby=this.props.near(player)
+        if (nearby!==null) this.props.use({...input,action:'pick',id:nearby},player)
+      }
+    }
+  }
+
+  setSpar(enabled:boolean) {
+    if (!this.landed || enabled===!!this.spar) return
+    this.partner.setBodyType(enabled ? RAPIER.RigidBodyType.Dynamic : RAPIER.RigidBodyType.Fixed,true)
+    this.spar=enabled ? new Spar(this.world,[this.body,this.partner],this.props) : undefined
+    this.reset(0)
+  }
+
+  reset(seat: 0 | 1 = this.seat) {
     if (!this.landed) return
-    this.body.setTranslation(start, true)
+    if (this.spar) {
+      seat=0
+      this.spar=new Spar(this.world,[this.body,this.partner],this.props)
+      this.partner.setLinvel({x:0,y:0,z:0},true)
+    }
+    this.seat=seat
+    this.partner.setTranslation({x:seats[1-seat].x,y:this.spar ? start.y : halfHeight+radius,z:0},true)
+    this.body.setTranslation({...start,x:seats[seat].x}, true)
     this.body.setLinvel({x: 0, y: 0, z: 0}, true)
     this.landed = this.settled = this.jump = false
     this.expiry = this.stars = 0
@@ -72,7 +119,8 @@ export class DropWorld {
 
   step() {
     this.rides.moveBasket(1/tickRate)
-    if (this.landed) {
+    if (this.spar) this.spar.step(this.bot)
+    else if (this.landed) {
       const v = this.body.linvel()
       let x = this.tick < this.expiry ? this.targetX : 0
       let z = this.tick < this.expiry ? this.targetZ : 0
@@ -91,6 +139,20 @@ export class DropWorld {
     this.world.step()
     this.tick++
     this.props.step(this.tick)
+    if (this.spar) {
+      let balloon=false
+      for (const f of this.spar.fighters) {
+        f.grounded=this.rides.support(this.world,f.body)
+        f.riding=this.rides.riding
+        if (f.riding==='balloon') balloon=true
+        if (f.grounded) this.landed=true
+      }
+      this.spar.land()
+      if (balloon) this.rides.riding='balloon'
+      this.settled=this.spar.fighters[0].grounded
+      if (this.spar.fighters.some(f=>f.body.translation().y < -3)) this.reset()
+      return
+    }
     const point = this.position
     if (point.y < -3) { this.reset(); return }
 

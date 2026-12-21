@@ -2,7 +2,7 @@
 
 [Build plan](../../docs/roughhouse/README.md) · [Arena preview](../../docs/roughhouse/drop-test.png) · [Physics](../../docs/roughhouse/physics.md)
 
-Collect four stars in one run across the 24 × 20 m obstacle course, play with five throwable toys or jump onto the fairground rides. Two tabs share one character with independent cameras. Private invitations and competitive play are later tasks.
+Collect four stars in one run across the 24 × 20 m obstacle course, play with five throwable toys or jump onto the fairground rides. Practice starts with orange P1. The swap button restarts the course as cyan P2 or switches back to orange. The other figure holds its pad and blocks runners and throws. Course tabs share the selected character with independent cameras. **Spar** gives each tab a separate fighter and fills an empty seat with a bot. Private invitations and competitive play are later tasks.
 
 ## Try it
 
@@ -19,10 +19,12 @@ Open [the local arena](http://127.0.0.1:5190/) in a WebGL 2 browser. Use this ex
 1. Press **L** to lock the pointer. Move the mouse freely to look around and scroll to zoom. Press **L** again or **Esc** to release. Dragging works on touch and when pointer lock is unavailable.
 2. Move with **WASD**, the arrows or the thumbstick. Jump with **Space** or **Jump**. Start by clearing the pink hurdle and hopping onto the northern drum.
 3. Get the other stars on the stairs, beyond the ball pit and under the rainbow. A fall resets the course. Press **R** or **Drop again** to start over.
-4. Stand near the yellow ring and press **E** or tap **Pick up**. Aim the dotted arc with the camera. Press **F**, click with the mouse locked or tap **Throw**. Press **E** again or tap **Set down** for a gentle release. Move away from walls if a release is blocked. Balls bounce, cushions slide and the dinosaur tumbles. Objects lost over the edge return after three seconds when their home is clear.
+4. Stand near the yellow ring and press **E**, left-click, or tap **Pick up**. Aim the dotted arc with the camera. Press **F**, right-click, or tap **Throw**. Press **E** again or tap **Set down** for a gentle release. Move away from walls if a release is blocked. Balls bounce, cushions slide and the dinosaur tumbles. Objects lost over the edge return after three seconds when their home is clear.
 5. At the north edge, jump up the two steps to the right of the slide. Walk onto the blue chute to slide down or use the floating staircase on the left to reach the roof. Cross the circular pads farther west to board the striped carousel and balloon. The balloon rises when you land on the pink platform. Jump towards the mat to get off.
-6. Open a second tab to check shared movement. The desktop counter should read **2/2**. The latest active input steers the character. Both views show the drop number and centre height under **How to play**.
-7. Close the tabs and stop the launcher with **Ctrl+C**. Restart after editing server code.
+6. In Course, open a second tab to check shared movement. The desktop counter should read **2/2**. The latest active input steers the character. Both views show the drop number and centre height under **How to play**.
+7. Select **Spar** to reset into a practice fight. Approach within about one metre. Press **Q** to push or **E** or left-click to lift a grounded rival or grab a nearby toy. Run with the stick or movement keys. After the lift, F or right-click throws forward and E lowers. Running adds distance. A running push is stronger. A shove takes 0.7 seconds to recharge. Press **Shift** or tap the blue button to alternate **Punch** and **Kick**. A punch connects after four ticks and recovers sooner. A kick connects after six ticks and knocks the opponent farther. Strike range is checked at contact. A thrown player rolls on landing and recovers after 16 ticks.
+8. The first 1.5 seconds of a lift are secure. After that, reverse the stick or movement keys quickly, repeatedly jump or push back. Emptying the grip meter staggers the carrier. A carrier who jumps also loses the grip. A fall resets both fighters. No score is kept. **Course** returns both tabs to shared star practice.
+9. Close the tabs and stop the launcher with **Ctrl+C**. Restart after editing server code.
 
 ## Checks
 
@@ -30,7 +32,7 @@ Stop the local launcher before the browser test or compiled preview. Both use th
 
 | Command from the root | What it checks |
 | --- | --- |
-| `npm --prefix services/roughhouse test` | Check the four-star route, toy pickup, throw and return, castle and ride access, collisions, input expiry, falls, room timing, origin checks, resets, skipped samples, reconnection and cleanup. |
+| `npm --prefix services/roughhouse test` | Check the four-star route, toy pickup, throw and return, castle and ride access, collisions, input expiry, falls, shoves, lift escapes, independent seats, bot handoff, room timing, origin checks, resets, skipped samples, reconnection and cleanup. |
 | `npm run roughhouse:test` | Run the service tests and the two-view browser test, including keyboard and touch throws, pointer lock, dragging, touch help, jumping, rotation, shared resets and reload. Set `CHROMIUM_PATH` to a compatible browser if Playwright cannot find Chromium or Brave. |
 | `npm run roughhouse:build` | Type-check the server and client and build the isolated Vite entry in `dev/roughhouse/dist/`. |
 | `node scripts/roughhouse.mjs --preview` | Serve the compiled local client and start the built server. Run the build command first. |

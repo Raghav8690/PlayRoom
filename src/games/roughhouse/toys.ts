@@ -53,28 +53,27 @@ export function addToys(scene:T.Scene) {
   const rotation=new T.Quaternion(), end=new T.Vector3()
   const previous=props.map(()=>new T.Vector3())
   const turns=props.map(()=>new T.Quaternion())
-  function update(next: DropSnapshot) {
-    props.forEach((mesh,id)=>{
-      const p=next.props[id]
+  function update(prior: DropSnapshot, next: DropSnapshot) {
+    next.props.forEach((p,id)=>{
       if (!p) return
-      if (mesh.visible && mesh.position.distanceToSquared(end.fromArray(p))<6) {
-        previous[id].copy(mesh.position)
-        turns[id].copy(mesh.quaternion)
-      } else {
-        previous[id].fromArray(p)
-        turns[id].fromArray(p,3)
-      }
+      const start=prior.props[id] ?? p
+      previous[id].fromArray(start)
+      turns[id].fromArray(start,3)
     })
   }
 
   function render(sample: DropSnapshot, t:number, centre:T.Vector3, yaw:number, pitch:number) {
     props.forEach((mesh,id)=>{
       const p=sample.props[id]
-      mesh.visible=!!p || sample.held===id
+      const rival=sample.duel?.fighters[1-sample.seat]
+      mesh.visible=!!p || sample.held===id || rival?.held===id
       if (sample.held===id) {
         mesh.position.copy(centre)
         mesh.position.y+=carryHeight
         mesh.rotation.set(0,yaw,0)
+      } else if (rival?.held===id) {
+        mesh.position.set(rival.x,rival.y+carryHeight,rival.z)
+        mesh.rotation.set(0,rival.yaw+Math.PI,0)
       } else if (p) {
         mesh.position.lerpVectors(previous[id],end.fromArray(p),t)
         mesh.quaternion.slerpQuaternions(turns[id],rotation.fromArray(p,3),t)

@@ -9,7 +9,7 @@ import {chromium} from 'playwright-core'
 const brave = '/snap/brave/current/opt/brave.com/brave/brave'
 const origin = 'http://127.0.0.1:5190/'
 
-test('the course supports mouse lock, drag, touch help and a shared toy across views', {timeout: 90000}, async t => {
+test('the course supports mouse lock, drag, touch help and a shared toy and separate sparring seats', {timeout: 150000}, async t => {
   const lab = fork('scripts/roughhouse.mjs')
   const exited = once(lab, 'exit')
   let browser
@@ -28,9 +28,10 @@ test('the course supports mouse lock, drag, touch help and a shared toy across v
     args: ['--enable-unsafe-swiftshader','--use-angle=swiftshader']
   })
   const errors = []
-  const pc = await browser.newPage({viewport: {width: 960, height: 540}})
-  const phone = await browser.newPage({viewport: {width: 740, height: 360}, hasTouch: true})
-  const ready = page => page.locator('button.drop:enabled').waitFor()
+  // Keep the CSS viewports while reducing raster work on software WebGL.
+  const pc = await browser.newPage({deviceScaleFactor: 0.5, viewport: {width: 960, height: 540}})
+  const phone = await browser.newPage({deviceScaleFactor: 0.5, viewport: {width: 740, height: 360}, hasTouch: true})
+  const ready = (page, timeout) => page.locator('button.drop:enabled').waitFor({timeout})
   const number = (page, n) => page.getByText('#' + n, {exact: true}).waitFor({state: 'attached'})
 
   for (const page of [pc, phone]) {
@@ -40,7 +41,7 @@ test('the course supports mouse lock, drag, touch help and a shared toy across v
       if (response.status() >= 400) errors.push(response.status() + ' ' + response.url().split('?')[0])
     })
     await page.goto(origin)
-    await ready(page)
+    await ready(page, 35000)  // Allow for two software WebGL contexts at startup.
     assert.equal(await page.locator('canvas').count(), 1)
     assert.equal(await page.locator('.meter strong').textContent(), '0.70 m')
   }
@@ -87,6 +88,12 @@ test('the course supports mouse lock, drag, touch help and a shared toy across v
   await phone.getByRole('button', {name: /Drop again/}).tap()
   await Promise.all([number(phone, 2), number(pc, 2)])
   await Promise.all([ready(pc), ready(phone)])
+  await pc.locator('canvas').click({position:{x:460,y:290}})
+  await pc.getByRole('button',{name:/Throw/}).waitFor()
+  await pc.locator('canvas').click({button:'right',position:{x:460,y:290}})
+  await phone.locator('.throw').waitFor({state:'hidden'})
+  await phone.getByRole('button', {name: 'Drop again'}).tap()
+  await Promise.all([number(phone, 3), number(pc, 3), ready(pc), ready(phone)])
   await phone.getByRole('button', {name: 'Pick up'}).tap()
   await pc.locator('.throw').waitFor()
   await phone.getByRole('button', {name: 'Throw'}).tap()
@@ -95,14 +102,31 @@ test('the course supports mouse lock, drag, touch help and a shared toy across v
   await phone.waitForFunction(() => parseFloat(document.querySelector('.meter strong').textContent) > 1)
   await Promise.all([ready(pc), ready(phone)])
   await pc.keyboard.press('r')
-  await Promise.all([number(pc, 3), number(phone, 3)])
+  await Promise.all([number(pc, 4), number(phone, 4)])
   await Promise.all([ready(pc), ready(phone)])
+  await phone.getByRole('button',{name:'Restart as P2'}).tap()
+  await Promise.all([number(pc,5),number(phone,5),pc.getByRole('button',{name:'Restart as P1'}).waitFor()])
+  await Promise.all([ready(pc),ready(phone)])
+  await pc.getByRole('button',{name:'Restart as P1'}).click()
+  await Promise.all([number(pc,6),number(phone,6)])
+  await phone.getByRole('button',{name:'Spar',exact:true}).tap()
+  await pc.locator('.fight-state strong').filter({hasText:/P1.*P2/}).waitFor()
+  await phone.locator('.fight-state strong').filter({hasText:/P2.*P1/}).waitFor()
+  await Promise.all([ready(pc),ready(phone)])
+  await pc.keyboard.press('Shift')
+  await pc.getByRole('button',{name:/Kick/}).waitFor()
+  await phone.getByRole('button',{name:/Punch/}).tap()
+  await phone.getByRole('button',{name:/Kick/}).waitFor()
+  await phone.getByRole('button',{name:'Push'}).tap()
+  await pc.getByRole('button',{name:'Course',exact:true}).click()
+  await Promise.all([number(pc,8),number(phone,8),ready(pc),ready(phone)])
   await phone.close()
   await pc.getByText('1/2').waitFor()
   await pc.reload()
-  await ready(pc)
+  await ready(pc,35000)
   assert.equal(await pc.locator('canvas').count(), 1)
-  await pc.getByText('1/2').waitFor()
+  // A reload can close the socket before the consented leave reaches the server.
+  await pc.getByText('1/2').waitFor({timeout:35000})
   await pc.close()
   assert.deepEqual(errors, [])
 })

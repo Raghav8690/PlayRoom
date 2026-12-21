@@ -24,7 +24,7 @@ Each row is a small, independently demonstrable change. Keep a first pass plain 
 | Done | ID | Needs | Deliverable | Check |
 | --- | --- | --- | --- | --- |
 | [x] | 01 | — | [Local arena and room test](../../services/roughhouse/README.md). Isolate the browser and Node processes. Pin compatible packages. Draw a lit floor and step one Rapier body in Node. | A falling capsule settles. A clean install builds both targets. No new engine appears on the hub. |
-| [ ] | 02 | 01 | Build the small rug and one procedural figure. Place orange and cyan on opposite pads. | Both figures match the reference from the front and can be distinguished from behind at phone scale. |
+| [x] | 02 | 01 | Build the small rug and one procedural figure. Place orange and cyan on opposite pads. | Both figures match the reference from the front and can be distinguished from behind at phone scale. |
 | [ ] | 03 | 01 | Make a private two-seat room with code, invite, ready state and a three-second countdown. Start the server clock. | Two clients join by code or direct link. A forced duplicate code retries. No input moves a body before GO. |
 | [ ] | 04 | 02, 03 | Send move and look intent. Add follow camera, WASD and a landscape stick. Render the same two bodies from snapshots. | Both clients agree on position after stopping. Moving the camera preserves input direction. |
 | [ ] | 05 | 04 | Add the shared jump and empty-hand shove. Resolve contacts and falls on the server. | One press gives one impulse. Two last falls on one step draw. A fall releases input. |
@@ -72,8 +72,8 @@ Each row is a small, independently demonstrable change. Keep a first pass plain 
 
 ### Local prototype
 
-The [local runtime check](multiplayer.md#first-local-check) in 01 now includes a four-star obstacle course, throwable toys, a slide house, a carousel and a balloon. Two tabs share a single orange figure and can rotate their cameras independently. The pickup test uses one shared pair of hands. The two-player contest in 09 still needs separate characters. See the [setup, controls and test commands](../../services/roughhouse/README.md). Task 02 adds the cyan figure and two spawn pads. Invitations and independent player controls follow in 03 and 04.
+The [local runtime check](multiplayer.md#first-local-check) in 01 now includes a four-star obstacle course, throwable toys, a slide house, a carousel and a balloon. Practice starts with orange P1 and cyan P2 on opposite pads. In Course, two tabs share the selected runner and can rotate their cameras independently. In Spar, each tab controls a separate fighter. A bot fills an empty seat. Players can punch, kick, shove, lift, carry, throw, lower and struggle free. Thrown fighters roll on landing. The pickup test uses one shared pair of hands. The two-player contest in 09 still needs separate characters. See the [setup, controls and test commands](../../services/roughhouse/README.md). Private invitations and the full multiplayer course remain in 03 and 04.
 
-![The orange figure on a purple mat in front of a carousel, crowned slide and ball pit](drop-test.png)
+![Orange and cyan figures on opposite pads in front of a carousel, crowned slide and ball pit](drop-test.png)
 
 The first playtest can run on local or private test infrastructure. A live release needs a host for continuous simulation. No provider, price or deployment is assumed. Keep permanent accounts, live voice, full replay, clip export and additional cosmetics outside the first release.

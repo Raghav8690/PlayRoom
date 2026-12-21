@@ -1422,15 +1422,15 @@
     "semantic_hash": ""
   },
   "services/roughhouse/src/physics.ts": {
-    "mtime": 1797588702.2382245,
-    "seen": 1797589240.2999194,
-    "ast_hash": "75f52cf8bb7b6e0a791562a351ed285b",
+    "mtime": 1797853274.0939345,
+    "seen": 1797853357.7168217,
+    "ast_hash": "b8c2c5c6baa4f68c7d1d634a6719a851",
     "semantic_hash": ""
   },
   "services/roughhouse/src/room.ts": {
-    "mtime": 1797588702.2732244,
-    "seen": 1797589240.299928,
-    "ast_hash": "6e813cfe294e6f565f080c6eec9e15b3",
+    "mtime": 1797853274.0946462,
+    "seen": 1797853357.7168262,
+    "ast_hash": "335dfe4bc880eb88e5e40d5a6a4e38f4",
     "semantic_hash": ""
   },
   "services/roughhouse/src/server.ts": {
@@ -1440,9 +1440,9 @@
     "semantic_hash": ""
   },
   "services/roughhouse/test/drop.test.mjs": {
-    "mtime": 1797589110.766087,
-    "seen": 1797589240.2999487,
-    "ast_hash": "5bbbc14a6e18cfcbf87c477fceeddd48",
+    "mtime": 1797853331.6047242,
+    "seen": 1797853357.7168343,
+    "ast_hash": "8d853baa8f0e7eaee683e0ac623c7723",
     "semantic_hash": ""
   },
   "services/roughhouse/tsconfig.json": {
@@ -1452,21 +1452,21 @@
     "semantic_hash": ""
   },
   "shared/roughhouse/drop.d.ts": {
-    "mtime": 1797588622.9614453,
-    "seen": 1797589240.2999825,
-    "ast_hash": "58f4a45450376f159fa6a3db95157754",
+    "mtime": 1797853274.0936434,
+    "seen": 1797853357.716843,
+    "ast_hash": "666d7ccefdc57aeeaa3185d0d754263d",
     "semantic_hash": ""
   },
   "src/games/roughhouse/lab.css": {
-    "mtime": 1797589075.9531841,
-    "seen": 1797589240.3003519,
-    "ast_hash": "19f53ad5ae1e44b32699ffc87deb65db",
+    "mtime": 1797850634.0999103,
+    "seen": 1797850806.605494,
+    "ast_hash": "abaa4305c03996dac1082fd32e96144e",
     "semantic_hash": ""
   },
   "src/games/roughhouse/lab.tsx": {
-    "mtime": 1797589075.9151843,
-    "seen": 1797589240.3003573,
-    "ast_hash": "8f9130ed7fe69e6a6d8a2d22acb3118e",
+    "mtime": 1797853302.9054356,
+    "seen": 1797853357.7169516,
+    "ast_hash": "0f0c32847e1f79a59fff061c4a23fc5e",
     "semantic_hash": ""
   },
   "src/games/roughhouse/playground.ts": {
@@ -1476,9 +1476,9 @@
     "semantic_hash": ""
   },
   "src/games/roughhouse/scene.ts": {
-    "mtime": 1797589075.8781843,
-    "seen": 1797589240.3003685,
-    "ast_hash": "19e3b4ca011fd5233662ae57e2714b16",
+    "mtime": 1797853302.9057724,
+    "seen": 1797853357.7169547,
+    "ast_hash": "652eaf2d93d48f80091ab72fc4a8329a",
     "semantic_hash": ""
   },
   "src/games/roughhouse/shapes.ts": {
@@ -1488,9 +1488,9 @@
     "semantic_hash": ""
   },
   "tests/integration/roughhouse.mjs": {
-    "mtime": 1797589127.1240416,
-    "seen": 1797589240.3004823,
-    "ast_hash": "1296fc527d31421a700dcb6622e72790",
+    "mtime": 1797853447.706277,
+    "seen": 1797853449.1749055,
+    "ast_hash": "df746287b0d4db707ba8abcfd047129f",
     "semantic_hash": ""
   },
   "dev/roughhouse/index.html": {
@@ -1500,9 +1500,9 @@
     "semantic_hash": ""
   },
   "docs/roughhouse/README.md": {
-    "mtime": 1797589205.8838224,
-    "seen": 1797589240.300641,
-    "ast_hash": "a952ddc7da00ea939cc0e4fc13d118c1",
+    "mtime": 1797850801.0390158,
+    "seen": 1797850806.6057053,
+    "ast_hash": "465eca3f0c4a7db20b765587cb4199f5",
     "semantic_hash": ""
   },
   "docs/roughhouse/animation.md": {
@@ -1518,9 +1518,9 @@
     "semantic_hash": ""
   },
   "docs/roughhouse/environment.md": {
-    "mtime": 1797589206.013822,
-    "seen": 1797589240.300655,
-    "ast_hash": "976cce4162e30323f58cfcb0798cb39b",
+    "mtime": 1797847593.342605,
+    "seen": 1797847910.4614837,
+    "ast_hash": "90e3e7ac09bf03bc8f2097c47ad9d88a",
     "semantic_hash": ""
   },
   "docs/roughhouse/multiplayer.md": {
@@ -1578,9 +1578,9 @@
     "semantic_hash": ""
   },
   "services/roughhouse/README.md": {
-    "mtime": 1797589206.1538217,
-    "seen": 1797589240.3008037,
-    "ast_hash": "9a0cec555a0cd1ad93d51b3cabe9e961",
+    "mtime": 1797853331.5998921,
+    "seen": 1797853357.7170901,
+    "ast_hash": "9ab6b8ede742d4ec8f52084b08a3070b",
     "semantic_hash": ""
   },
   "output/pdf/PlayRoom-Build-Diary.pdf": {
@@ -1602,9 +1602,9 @@
     "semantic_hash": ""
   },
   "docs/roughhouse/drop-test.png": {
-    "mtime": 1797587795.1230574,
-    "seen": 1797587796.758685,
-    "ast_hash": "5c403ba3f0df742501313a37dbced9a0",
+    "mtime": 1797847801.4023623,
+    "seen": 1797847910.4615834,
+    "ast_hash": "b55a4f8b25e26017a8d402dbacfb6cff",
     "semantic_hash": ""
   },
   "docs/roughhouse/lineup.svg": {
@@ -1638,15 +1638,15 @@
     "semantic_hash": ""
   },
   "services/roughhouse/src/course.ts": {
-    "mtime": 1797587000.5735698,
-    "seen": 1797587727.5031784,
-    "ast_hash": "b05251b0ef8aa4c25ec2cdfcafa2e2ab",
+    "mtime": 1797847401.0280156,
+    "seen": 1797847910.4612916,
+    "ast_hash": "0272b4d0c4a838bf3afc7ed64d707aac",
     "semantic_hash": ""
   },
   "src/games/roughhouse/controls.ts": {
-    "mtime": 1797588852.1038072,
-    "seen": 1797589240.3003457,
-    "ast_hash": "feb0a77fd08fcf652c2b0fe6ffdc0d84",
+    "mtime": 1797853302.9050593,
+    "seen": 1797853357.7169483,
+    "ast_hash": "c4e0994731b2ff02ef7d337913904e44",
     "semantic_hash": ""
   },
   "services/roughhouse/src/fairground.ts": {
@@ -1662,15 +1662,21 @@
     "semantic_hash": ""
   },
   "services/roughhouse/src/toys.ts": {
-    "mtime": 1797588682.8712785,
-    "seen": 1797589240.2999413,
-    "ast_hash": "b1bad9f1b21b8238bc04727a1adf43e1",
+    "mtime": 1797853274.0935059,
+    "seen": 1797853357.7168329,
+    "ast_hash": "ec56c671d3c20360185ee9652a1e066f",
     "semantic_hash": ""
   },
   "src/games/roughhouse/toys.ts": {
-    "mtime": 1797588802.0069468,
-    "seen": 1797589240.3003814,
-    "ast_hash": "2e01b2c32e4bd8368c91ad3eb454ee0f",
+    "mtime": 1797853302.9055736,
+    "seen": 1797853357.7169578,
+    "ast_hash": "053753b80586b1a2f77a4e7d01be4d43",
+    "semantic_hash": ""
+  },
+  "services/roughhouse/src/spar.ts": {
+    "mtime": 1797853274.0938206,
+    "seen": 1797853357.7168312,
+    "ast_hash": "732de5965e0cd39155ac6f863f85ccb3",
     "semantic_hash": ""
   },
   "package-lock.json": {

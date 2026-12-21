@@ -1,6 +1,10 @@
 // Pure course data consumed by both the server world and the local Three.js scene.
 // All pieces stand on y = 0. x/z are centres, sizes are full spans in metres.
 export const arena = {width: 24, depth: 20}
+export const seats = [
+  {name:'Tangerine', colour:'#ff9a1f', x:-1.42},
+  {name:'Sky', colour:'#4fd8ff', x:1.42}
+] as const
 export type Piece = {
   kind: 'rail' | 'step' | 'post' | 'drum' | 'pool'
   x: number

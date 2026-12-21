@@ -1,10 +1,11 @@
-import type {Drive, ToyAction} from '../../../shared/roughhouse/drop'
+import type {Drive, FightAction, GrabInput} from '../../../shared/roughhouse/drop'
 
 export type MouseMode = 'free' | 'locked' | 'blocked'
 export type Input = {
   drive: (direction: Drive) => void
+  fight: (action:FightAction) => void
   restart: () => void
-  useToy: (action: ToyAction['action'] | 'grip', yaw:number, pitch:number) => void
+  grab: (intent: GrabInput['intent'], yaw:number, pitch:number) => void
   mouseMode: (mode: MouseMode) => void
 }
 
@@ -15,7 +16,7 @@ export function controls(canvas: HTMLCanvasElement, draw: () => void, input: Inp
   const events = new AbortController()
   const {signal} = events
   const held = new Set<string>()
-  let drag: {id: number, x: number, y: number} | undefined
+  let drag: {id: number, x: number, y: number, moved:boolean} | undefined
   let stickX = 0, stickY = 0
   let moving = false
   let requesting = false
@@ -61,10 +62,12 @@ export function controls(canvas: HTMLCanvasElement, draw: () => void, input: Inp
   canvas.addEventListener('pointerdown', e => {
     if (locked() || drag || e.button !== 0) return
     canvas.setPointerCapture(e.pointerId)
-    drag = {id: e.pointerId, x: e.clientX, y: e.clientY}
+    drag = {id: e.pointerId, x: e.clientX, y: e.clientY, moved:false}
   }, {signal})
   canvas.addEventListener('pointermove', e => {
     if (locked() || drag?.id !== e.pointerId) return
+    if (!drag.moved && Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<4) return
+    drag.moved=true
     look((e.clientX - drag.x) * 4.2 / canvas.clientWidth, (e.clientY - drag.y) * 1.9 / canvas.clientHeight)
     drag.x = e.clientX
     drag.y = e.clientY
@@ -93,12 +96,15 @@ export function controls(canvas: HTMLCanvasElement, draw: () => void, input: Inp
     // Subsequent thumb moves are sampled by the heartbeat, never at pointer event rate.
     if (!moving || (!x && !y)) send()
   }
-  function use(action:ToyAction['action'] | 'grip') {
-    if (!modal()) input.useToy(action,orbit.yaw,orbit.pitch)
+  function use(intent:GrabInput['intent']) {
+    if (!modal()) input.grab(intent,orbit.yaw,orbit.pitch)
   }
-  canvas.addEventListener('mousedown', e=>{
-    if (locked() && e.button===0) use('throw')
+  canvas.addEventListener('pointerup', e=>{
+    if (e.pointerType!=='mouse') return
+    if (e.button===2) use('throw')
+    if (e.button===0 && (locked() || (drag?.id===e.pointerId && !drag.moved))) use('grip')
   }, {signal})
+  canvas.addEventListener('contextmenu', e=>e.preventDefault(), {signal})
   const heartbeat = window.setInterval(() => { if (moving) send() }, 66)
   function clear() {
     drag = undefined
@@ -120,6 +126,8 @@ export function controls(canvas: HTMLCanvasElement, draw: () => void, input: Inp
     }
     if (e.key.toLowerCase() === 'l') toggle()
     else if (e.key.toLowerCase() === 'r') input.restart()
+    else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') input.fight('strike')
+    else if (e.code === 'KeyQ') input.fight('push')
     else if (e.code === 'KeyE') use('grip')
     else if (e.code === 'KeyF') use('throw')
     else if (e.code === 'Space') send(true)
