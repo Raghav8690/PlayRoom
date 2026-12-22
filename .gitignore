@@ -4,3 +4,7 @@ dist/
 .wrangler/
 .dev.vars
 dist-legacy/
+
+# Large local voice models used to render journey reels
+reels/journey/model.onnx
+reels/journey/voices.bin

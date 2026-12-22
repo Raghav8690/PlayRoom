@@ -10,7 +10,7 @@ Keep the anonymous student from India and the same young adult voice. Use relaxe
 
 - [01 · Who needs a server?](#part-1) · 44.2s
 - [02 · One code, two groups](#part-2) · 41.83s
-- [03 · Why Cloudflare?](#part-3) · 38.5s
+- [03 · Why Cloudflare?](#part-3) · 30s target
 - [04 · How typing travels](#part-4) · 39.3s
 - [05 · Even the host gets one word](#part-5) · 34.2s
 - [06 · Whose clock counts?](#part-6) · 38.2s
@@ -173,53 +173,50 @@ Building PlayRoom 02 / 14 - @playroom.gamingworld
 
 ## 03 · Why Cloudflare?
 
-**38.5s estimated** · Choose infrastructure for the requests the project actually receives.
+**30s target** · [Scene plan and voice direction](Reel-03-scene.md) · Awaiting approval
 
 ### Voiceover
 
 ```text
-Why Cloudflare for my 4 free games?
-Remember when 2 groups rolled the same code?
-Where does PlayRoom run that retry?
-Hosting on my laptop sounded cheap.
-Then I close the lid. Game night over.
-A rented server could handle the whole site.
-I chose Cloudflare Workers so I wouldn't maintain one.
-Two requests sold me.
-Open a game? Cloudflare sends the finished files.
-Create a room? A Worker runs my JavaScript.
-My hub Worker forwards that request to Fake Expert.
-That internal connection is called a service binding.
-I can ship room changes separately. The catch?
-The free plan has limits. Would you pick Cloudflare?
+If I close my laptop… do I kick everyone out?
+Imagine hosting PlayRoom on this thing.
+Mum says, “Dinner!”
+There goes game night.
+So I picked Cloudflare. One less server for me to look after.
+Remember that duplicate room code?
+Watch these two taps.
+Open Perfect Cut. Cloudflare sends the game files straight to your browser.
+Create a room. My hub Worker calls the Fake Expert Worker.
+That’s where my code tries again.
+Laptop shut. Friends still playing.
+Now, who sent “piza” to all four phones?
 ```
 
 ### On-screen text
 
-- **0.0s**  Why Cloudflare Workers?
-- **7.6s**  Imagine hosting on this laptop
-- **12.7s**  Option A · rent a server
-- **20.4s**  Game files → browser
-- **23.3s**  Room request → hub Worker
-- **29.4s**  Service binding → game Worker
-- **35.3s**  Which would you pick?
+- **0s**  Laptop shut. Game over?
+- **3s**  If I hosted it here…
+- **7s**  Why Cloudflare?
+- **10s**  CAKE42 · Taken
+- **13s**  Open game → Files → Browser
+- **18s**  Create room → Hub Worker → Fake Expert Worker
+- **23s**  CAKE42 → MUGS37
+- **27s**  piza × 4
 
-**Visual direction.** Fold the laptop shut as a hypothetical. Trace the two real paths on one diagram. The files stay on the top path. Show the private service binding below.
-
-**Example to show**
-
-```text
-GET /games/perfect-cut/   /   POST /api/rooms
-```
+**Visual direction.** The same laptop closes twice. First, a hypothetical home server goes offline. At the end, the four friends keep playing. Hold both request paths side by side through the payoff.
 
 ### Instagram caption
 
 ```text
-Which one would you pick for a student project, managed hosting or your own server?
+Could my friends keep playing while I went for dinner? 🍕
 
-Cloudflare Workers let me separate PlayRoom's room logic from static files. Free play is a product choice. Hosting has usage limits.
+I’m learning to build PlayRoom, a free, ad-free game hub. I chose Cloudflare so I could deploy the games and room code without managing a server myself. Hosting still has usage limits.
 
-Building PlayRoom 03 / 14 - @playroom.gamingworld
+The line between the two Workers is a service binding. It lets the hub call the game Worker directly.
+
+If you added a leaderboard for friends, which path would you use for a new score?
+
+Building PlayRoom 03 / 14 · @playroom.gamingworld
 #PlayRoom #BuildInPublic #CloudflareWorkers
 ```
 

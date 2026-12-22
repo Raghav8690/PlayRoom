@@ -1,0 +1,17 @@
+lines=[
+("If I close my laptop... do I kick everyone out?", "If I close|my laptop…|do I kick|everyone out?",1.03,.15,1.018),
+("Imagine hosting Playroom on this thing.", "Imagine hosting|PlayRoom on this thing.",1.055,.15,1.025),
+("Mum says, Dinner!", "Mum says,|“Dinner!”",1.02,.33,1.04),
+("There goes game night.", "There goes|game night.",.99,.24,1.01),
+("So I picked Cloudflare.", "So I picked|Cloudflare.",1.01,.1,1.02),
+("One less server for me to look after.", "One less server|for me to look after.",1.07,.15,1.024),
+("Remember that duplicate room code?", "Remember that|duplicate room code?",1.04,.12,1.018),
+("Watch these two taps.", "Watch these|two taps.",1.005,.21,1.018),
+("Open Perfect Cut.", "Open Perfect Cut.",1.01,.12,1.02),
+("Cloudflare sends the game files straight to your browser.", "Cloudflare sends|the game files|straight to your browser.",1.07,.23,1.022),
+("Create a room.", "Create a room.",1.0,.13,1.02),
+("My hub worker calls the Fake Expert worker.", "My hub Worker|calls the Fake Expert|Worker.",1.035,.22,1.018),
+("That's where my code tries again.", "That's where|my code tries again.",1.04,.22,1.02),
+("Laptop shut.", "Laptop shut.",1.02,.24,1.02),
+("Friends still playing.", "Friends still playing.",1.01,.22,1.02),
+("Now, who sent pizza to all four phones?", "Now, who sent|“piza” to all|four phones?",1.02,.52,1.018)]
