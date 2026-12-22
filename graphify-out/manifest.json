@@ -18,9 +18,9 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1797480318.6308374,
-    "seen": 1797480386.223206,
-    "ast_hash": "080415bbffd34ea3796bcdc952b559e0",
+    "mtime": 1797585444.5734923,
+    "seen": 1797585879.1485848,
+    "ast_hash": "27bea53b6c0e1c7fab46b05a2df5c60a",
     "semantic_hash": ""
   },
   "public/asset-credits.json": {
@@ -228,9 +228,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797480318.969835,
-    "seen": 1797480386.2233539,
-    "ast_hash": "e4b3c1b9e5d22f0819d524ece2a66604",
+    "mtime": 1797587627.558089,
+    "seen": 1797587727.5033476,
+    "ast_hash": "e38fd722eeb2536f922e801e24b7d8ea",
     "semantic_hash": ""
   },
   "docs/private-room/README.md": {
@@ -1362,21 +1362,21 @@
     "semantic_hash": ""
   },
   "reels/journey/Character-and-animation.md": {
-    "mtime": 1797499945.588754,
-    "seen": 1797500461.188039,
-    "ast_hash": "fd31808f8dfa47f615a396f05d47ddf7",
+    "mtime": 1797566848.838851,
+    "seen": 1797585879.1488214,
+    "ast_hash": "90438379558e33002bd3107d05ab4ee3",
     "semantic_hash": ""
   },
   "reels/journey/Research-and-hooks.md": {
-    "mtime": 1797498224.2858818,
-    "seen": 1797500461.188044,
-    "ast_hash": "b8c3693f4c89c5cf3a3180482e98a086",
+    "mtime": 1797503172.8330452,
+    "seen": 1797585879.1488242,
+    "ast_hash": "2230637c2d1c0ecf100a8a1c856a4122",
     "semantic_hash": ""
   },
   "reels/journey/Scripts.md": {
-    "mtime": 1797499945.5507538,
-    "seen": 1797500461.188049,
-    "ast_hash": "63db17980d11290f66aec3388dd58f71",
+    "mtime": 1797567608.5394309,
+    "seen": 1797585879.148827,
+    "ast_hash": "f834c004a5d3e49eea6f79fdc4915521",
     "semantic_hash": ""
   },
   "output/pdf/PlayRoom-After-Exams.pdf": {
@@ -1397,10 +1397,298 @@
     "ast_hash": "451daf8cd8769ffc988943a2f0b2c0d4",
     "semantic_hash": ""
   },
+  "dev/roughhouse/entry.ts": {
+    "mtime": 1797574825.149935,
+    "seen": 1797585879.1485782,
+    "ast_hash": "31b681111512156d04f54bb274f5b610",
+    "semantic_hash": ""
+  },
+  "scripts/roughhouse.mjs": {
+    "mtime": 1797585796.691439,
+    "seen": 1797585879.1485922,
+    "ast_hash": "e9c310a1f06bc5cb766e2fbb6611198f",
+    "semantic_hash": ""
+  },
+  "services/roughhouse/package.json": {
+    "mtime": 1797574661.0706978,
+    "seen": 1797585879.148594,
+    "ast_hash": "43e2fbb53bff66be9b8be4f4aa744f28",
+    "semantic_hash": ""
+  },
+  "services/roughhouse/src/main.ts": {
+    "mtime": 1797574660.9611204,
+    "seen": 1797585879.1485956,
+    "ast_hash": "829667e1cec34af2650b4ccdbe6ceb1c",
+    "semantic_hash": ""
+  },
+  "services/roughhouse/src/physics.ts": {
+    "mtime": 1797853274.0939345,
+    "seen": 1797853357.7168217,
+    "ast_hash": "b8c2c5c6baa4f68c7d1d634a6719a851",
+    "semantic_hash": ""
+  },
+  "services/roughhouse/src/room.ts": {
+    "mtime": 1797853274.0946462,
+    "seen": 1797853357.7168262,
+    "ast_hash": "335dfe4bc880eb88e5e40d5a6a4e38f4",
+    "semantic_hash": ""
+  },
+  "services/roughhouse/src/server.ts": {
+    "mtime": 1797574712.129751,
+    "seen": 1797585879.1485999,
+    "ast_hash": "c7e14d8c4368f341deda4051562303c8",
+    "semantic_hash": ""
+  },
+  "services/roughhouse/test/drop.test.mjs": {
+    "mtime": 1797853331.6047242,
+    "seen": 1797853357.7168343,
+    "ast_hash": "8d853baa8f0e7eaee683e0ac623c7723",
+    "semantic_hash": ""
+  },
+  "services/roughhouse/tsconfig.json": {
+    "mtime": 1797574603.3055365,
+    "seen": 1797585879.1486025,
+    "ast_hash": "e4e5890b107c9717f1df0ea462ae6ad2",
+    "semantic_hash": ""
+  },
+  "shared/roughhouse/drop.d.ts": {
+    "mtime": 1797853274.0936434,
+    "seen": 1797853357.716843,
+    "ast_hash": "666d7ccefdc57aeeaa3185d0d754263d",
+    "semantic_hash": ""
+  },
+  "src/games/roughhouse/lab.css": {
+    "mtime": 1797850634.0999103,
+    "seen": 1797850806.605494,
+    "ast_hash": "abaa4305c03996dac1082fd32e96144e",
+    "semantic_hash": ""
+  },
+  "src/games/roughhouse/lab.tsx": {
+    "mtime": 1797853302.9054356,
+    "seen": 1797853357.7169516,
+    "ast_hash": "0f0c32847e1f79a59fff061c4a23fc5e",
+    "semantic_hash": ""
+  },
+  "src/games/roughhouse/playground.ts": {
+    "mtime": 1797589075.8411844,
+    "seen": 1797589240.300363,
+    "ast_hash": "38db19e55c08d05f21debd3df3e4e9a3",
+    "semantic_hash": ""
+  },
+  "src/games/roughhouse/scene.ts": {
+    "mtime": 1797853302.9057724,
+    "seen": 1797853357.7169547,
+    "ast_hash": "652eaf2d93d48f80091ab72fc4a8329a",
+    "semantic_hash": ""
+  },
+  "src/games/roughhouse/shapes.ts": {
+    "mtime": 1797587667.9479842,
+    "seen": 1797587727.5032885,
+    "ast_hash": "39eeac062edf01b056da526cb1b808c7",
+    "semantic_hash": ""
+  },
+  "tests/integration/roughhouse.mjs": {
+    "mtime": 1797853447.706277,
+    "seen": 1797853449.1749055,
+    "ast_hash": "df746287b0d4db707ba8abcfd047129f",
+    "semantic_hash": ""
+  },
+  "dev/roughhouse/index.html": {
+    "mtime": 1797587277.6649976,
+    "seen": 1797587727.503362,
+    "ast_hash": "154a7392a81fbaeeaac8ef734ea21b91",
+    "semantic_hash": ""
+  },
+  "docs/roughhouse/README.md": {
+    "mtime": 1797850801.0390158,
+    "seen": 1797850806.6057053,
+    "ast_hash": "465eca3f0c4a7db20b765587cb4199f5",
+    "semantic_hash": ""
+  },
+  "docs/roughhouse/animation.md": {
+    "mtime": 1797574046.7745547,
+    "seen": 1797585879.148784,
+    "ast_hash": "475064b929a8a82e5f9dfd49fe2e34d2",
+    "semantic_hash": ""
+  },
+  "docs/roughhouse/characters.md": {
+    "mtime": 1797574145.1578443,
+    "seen": 1797585879.148785,
+    "ast_hash": "5131a2a98006efa3b9a3c198a8719d59",
+    "semantic_hash": ""
+  },
+  "docs/roughhouse/environment.md": {
+    "mtime": 1797847593.342605,
+    "seen": 1797847910.4614837,
+    "ast_hash": "90e3e7ac09bf03bc8f2097c47ad9d88a",
+    "semantic_hash": ""
+  },
+  "docs/roughhouse/multiplayer.md": {
+    "mtime": 1797585827.049348,
+    "seen": 1797585879.1487877,
+    "ast_hash": "468b33a9d06ef170e0e130634b0a824e",
+    "semantic_hash": ""
+  },
+  "docs/roughhouse/physics.md": {
+    "mtime": 1797573969.6141117,
+    "seen": 1797585879.148789,
+    "ast_hash": "58967bea0e4db6da81114835a9bf54b6",
+    "semantic_hash": ""
+  },
+  "docs/roughhouse/playtest.md": {
+    "mtime": 1797574145.198844,
+    "seen": 1797585879.1487904,
+    "ast_hash": "2d4c5972baa7125d1ddd8e47538a7aed",
+    "semantic_hash": ""
+  },
+  "playroom-roughhouse-design (1).md": {
+    "mtime": 1797571649.978551,
+    "seen": 1797585879.148811,
+    "ast_hash": "7cf9ead123f394a381ad707b0d7dca2a",
+    "semantic_hash": ""
+  },
+  "reels/journey/01-four-games-caption.txt": {
+    "mtime": 1797566765.3728254,
+    "seen": 1797585879.1488168,
+    "ast_hash": "05674e9b24f85f36c96e1c832bced20d",
+    "semantic_hash": ""
+  },
+  "reels/journey/02-same-code-caption.txt": {
+    "mtime": 1797567185.5924554,
+    "seen": 1797585879.1488183,
+    "ast_hash": "b87c96300cfc38b4250e6202455534b0",
+    "semantic_hash": ""
+  },
+  "reels/journey/Build-notes.md": {
+    "mtime": 1797567608.5397296,
+    "seen": 1797585879.1488197,
+    "ast_hash": "091813905e4e2bae95eb4bf75381fbb9",
+    "semantic_hash": ""
+  },
+  "reels/journey/Reel-02-scene.md": {
+    "mtime": 1797567608.5395923,
+    "seen": 1797585879.1488228,
+    "ast_hash": "6b6bb20563ca90aa0368bbee3ce1cf75",
+    "semantic_hash": ""
+  },
+  "reels/journey/Scripts-original.md": {
+    "mtime": 1797503172.8920453,
+    "seen": 1797585879.1488256,
+    "ast_hash": "63db17980d11290f66aec3388dd58f71",
+    "semantic_hash": ""
+  },
+  "services/roughhouse/README.md": {
+    "mtime": 1797853331.5998921,
+    "seen": 1797853357.7170901,
+    "ast_hash": "9ab6b8ede742d4ec8f52084b08a3070b",
+    "semantic_hash": ""
+  },
+  "output/pdf/PlayRoom-Build-Diary.pdf": {
+    "mtime": 1797503172.8968985,
+    "seen": 1797585879.1488328,
+    "ast_hash": "0745d0c729cc23772952fe6b5b2677b9",
+    "semantic_hash": ""
+  },
+  "docs/roughhouse/character-reference.png": {
+    "mtime": 1797573498.2511497,
+    "seen": 1797585879.1488874,
+    "ast_hash": "d6933ae3e684fdc5f2079e2c501588fb",
+    "semantic_hash": ""
+  },
+  "docs/roughhouse/drawing-room.svg": {
+    "mtime": 1797573881.0037515,
+    "seen": 1797585879.148889,
+    "ast_hash": "567eb033798744fbacc89fd12e93c55a",
+    "semantic_hash": ""
+  },
+  "docs/roughhouse/drop-test.png": {
+    "mtime": 1797847801.4023623,
+    "seen": 1797847910.4615834,
+    "ast_hash": "b55a4f8b25e26017a8d402dbacfb6cff",
+    "semantic_hash": ""
+  },
+  "docs/roughhouse/lineup.svg": {
+    "mtime": 1797573731.1778333,
+    "seen": 1797585879.148892,
+    "ast_hash": "37333454c3e60073ef7ee466d4475640",
+    "semantic_hash": ""
+  },
+  "reels/journey/01-four-games-cover.png": {
+    "mtime": 1797566682.1754804,
+    "seen": 1797585879.14896,
+    "ast_hash": "4ba9c1598e8544b76f1fe314b5e6c2ba",
+    "semantic_hash": ""
+  },
+  "reels/journey/02-same-code-cover.png": {
+    "mtime": 1797567490.4891253,
+    "seen": 1797585879.1489623,
+    "ast_hash": "75e36c68c9c8a04e634114ecb7a6fc9f",
+    "semantic_hash": ""
+  },
+  "reels/journey/01-four-games.mp4": {
+    "mtime": 1797566794.200865,
+    "seen": 1797585879.1490595,
+    "ast_hash": "35b5a046b909726f059b6c69dd26838d",
+    "semantic_hash": ""
+  },
+  "reels/journey/02-same-code.mp4": {
+    "mtime": 1797567544.0871043,
+    "seen": 1797585879.1490612,
+    "ast_hash": "ce28efb83744b35ef11c3acddf528a04",
+    "semantic_hash": ""
+  },
+  "services/roughhouse/src/course.ts": {
+    "mtime": 1797847401.0280156,
+    "seen": 1797847910.4612916,
+    "ast_hash": "0272b4d0c4a838bf3afc7ed64d707aac",
+    "semantic_hash": ""
+  },
+  "src/games/roughhouse/controls.ts": {
+    "mtime": 1797853302.9050593,
+    "seen": 1797853357.7169483,
+    "ast_hash": "c4e0994731b2ff02ef7d337913904e44",
+    "semantic_hash": ""
+  },
+  "services/roughhouse/src/fairground.ts": {
+    "mtime": 1797588622.8674455,
+    "seen": 1797589240.2999053,
+    "ast_hash": "f928806844532e30399c69f1ec2ca393",
+    "semantic_hash": ""
+  },
+  "services/roughhouse/src/rides.ts": {
+    "mtime": 1797589075.7981846,
+    "seen": 1797589240.2999234,
+    "ast_hash": "d500e563f2be2185f7a810dac17ebfe2",
+    "semantic_hash": ""
+  },
+  "services/roughhouse/src/toys.ts": {
+    "mtime": 1797853274.0935059,
+    "seen": 1797853357.7168329,
+    "ast_hash": "ec56c671d3c20360185ee9652a1e066f",
+    "semantic_hash": ""
+  },
+  "src/games/roughhouse/toys.ts": {
+    "mtime": 1797853302.9055736,
+    "seen": 1797853357.7169578,
+    "ast_hash": "053753b80586b1a2f77a4e7d01be4d43",
+    "semantic_hash": ""
+  },
+  "services/roughhouse/src/spar.ts": {
+    "mtime": 1797853274.0938206,
+    "seen": 1797853357.7168312,
+    "ast_hash": "732de5965e0cd39155ac6f863f85ccb3",
+    "semantic_hash": ""
+  },
   "package-lock.json": {
-    "mtime": 1797307020.6789227,
-    "seen": 1797308591.5441597,
-    "ast_hash": "33a6e3665c9f98fb6cfe34097b7c0bcb",
+    "mtime": 1797574452.8906226,
+    "seen": 1797585879.1490626,
+    "ast_hash": "96ab5068c7cfb17fd89d5d1d0a91a455",
+    "semantic_hash": ""
+  },
+  "services/roughhouse/package-lock.json": {
+    "mtime": 1797574563.1658263,
+    "seen": 1797585879.1490643,
+    "ast_hash": "aa1634b63eb48df5a0141012c1727b21",
     "semantic_hash": ""
   }
 }

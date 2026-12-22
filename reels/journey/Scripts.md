@@ -1,15 +1,15 @@
 # Building PlayRoom from the inside
 
-**14 short engineering stories · English voiceover · Review draft**
+**14 short engineering stories · English voiceover · Episodes 01–02 rendered · Episodes 03–14 in review**
 
-[Reel 02 scene plan](Reel-02-scene.md) · [Technical notes and hook tests](Build-notes.md) · [PlayRoom](https://playroom.gamingworld.workers.dev/)
+[Reel 02 scenes](Reel-02-scene.md) · [Technical notes and hook tests](Build-notes.md) · [PlayRoom](https://playroom.gamingworld.workers.dev/)
 
-The original “After exams” Reel is intact. It can introduce the series. Episode 01 below is an alternative script if that opener is recut. Episode 02 works after either opening. Only 02 has a new detailed scene plan. No new animation or voice track has been generated.
+The [new first episode](01-four-games.mp4) follows a slice of pizza and four votes through PlayRoom. The [original “After exams” introduction](01-after-exams.mp4) is also available. [Episode 02](02-same-code.mp4) picks up with the four friends creating a room.
 
 Keep the anonymous student from India and the same young adult voice. Use relaxed English. Let the presenter point, then move aside for a diagram. Read digits naturally. The text cues are separate from verbatim subtitles. Estimates use 165 words per minute before performance pauses.
 
-- [01 · Who needs a server?](#part-1) · 37.5s
-- [02 · One code, two groups](#part-2) · 37.8s
+- [01 · Who needs a server?](#part-1) · 44.2s
+- [02 · One code, two groups](#part-2) · 41.83s
 - [03 · Why Cloudflare?](#part-3) · 38.5s
 - [04 · How typing travels](#part-4) · 39.3s
 - [05 · Even the host gets one word](#part-5) · 34.2s
@@ -29,36 +29,50 @@ Keep the anonymous student from India and the same young adult voice. Use relaxe
 
 ## 01 · Who needs a server?
 
-**37.5s estimated** · Decide where a game runs by asking who has to agree on a move.
+**44.2s final** · Decide where a game runs by asking who has to agree on a move.
+
+[Video](01-four-games.mp4) · [Cover](01-four-games-cover.png) · [Instagram caption](01-four-games-caption.txt) · [English subtitles](01-four-games.srt) · [Editable source](01-four-games-source.zip)
 
 ### Voiceover
 
 ```text
-Do 4 free games need 4 backends?
+Do four free games need four backends?
 That was my plan for PlayRoom.
-I'm from India, learning to build a gaming site.
-Free to play, no ads. That was the easy sentence.
-Do I need my server for every move?
-When I slice a pizza in Perfect Cut,
-who needs to agree on the score?
-Just my browser. It can do the maths.
-But in Fake Expert, 4 friends vote.
-If each phone counted only its own vote,
-we could have four winners. Very diplomatic. Useless.
-Only Fake Expert needs a server to settle those votes.
-Would a shared leaderboard need 4 backends?
+A backend is the code that runs on a server.
+I'm from India, and I'm learning to build a gaming site.
+Free to play. No ads!
+That was the easy sentence.
+But do I need my server for every move?
+When I slice a pizza in Perfect Cut, who needs to agree on the score?
+Just my browser.
+It can do the maths.
+But in Fake Expert, four friends vote.
+If each phone counted only its own vote, we could have four different winners.
+Very diplomatic.
+Useless.
+So I send all four votes to one room on Cloudflare.
+One vote each?
+It's a tie. Everybody votes again.
+Four games. Only one needs a shared room.
+Now, would a shared leaderboard need four backends?
 ```
 
 ### On-screen text
 
-- **0.0s**  Four games. Four backends?
-- **11.6s**  Who checks this slice?
-- **20.0s**  Perfect Cut · browser
-- **22.9s**  Fake Expert · four phones
-- **31.3s**  One room counts the votes
-- **34.9s**  Friends’ high scores go where?
+- **0.0s**  4 games. 4 backends?
+- **4.1s**  Backend · Code on a server
+- **13.1s**  Every move?
+- **15.6s**  Perfect Cut · Who scores it?
+- **19.6s**  Browser only · 60% and 40% · 80 points
+- **22.1s**  Fake Expert · Four phones
+- **24.5s**  What if each phone decides?
+- **30.3s**  Scrap that
+- **31.3s**  One shared room · Cloudflare
+- **35.6s**  It’s a tie · Vote again
+- **37.9s**  Where it runs
+- **40.5s**  1 leaderboard · How many backends?
 
-**Visual direction.** Open on a pizza splitting into four little phones. Let the vote tallies disagree only in the imagined version. Close on one shared result.
+**Visual direction.** Open on a pizza splitting into four little phones. Let the vote tallies disagree only in the imagined version. Show the shared outcome, then ask viewers where they would keep a leaderboard.
 
 **Example to show**
 
@@ -85,40 +99,52 @@ Building PlayRoom 01 / 14 - @playroom.gamingworld
 
 ## 02 · One code, two groups
 
-**37.8s estimated** · Follow a real creation request and see why creating and joining behave differently.
+**41.83s final** · Follow a local room request to see why creating and joining behave differently.
+
+[Video](02-same-code.mp4) · [Cover](02-same-code-cover.png) · [Instagram caption](02-same-code-caption.txt) · [English subtitles](02-same-code.srt) · [Editable source](02-same-code-source.zip)
 
 ### Voiceover
 
 ```text
-2 groups. Same code. Wrong room?
+Two groups! Same code. Wrong room?
 I forced a duplicate in a local test.
 Remember the four friends in Fake Expert?
 When they tap Create Room,
 PlayRoom sends a request to my game Worker,
 a bit of code running on Cloudflare.
-It picks six random characters. Here, Cake Forty-Two.
+It picks six random characters.
+Here, Cake Forty-Two.
 I use that code to find one Durable Object.
 It remembers who's in that room.
-I save Blue's seat. Group 2 rolls Cake Forty-Two.
+I save Blue's seat.
+Group two rolls Cake Forty-Two.
 Surprise group project?
-Nope. The room says, "Already taken."
-So my Worker tries again. Mugs Thirty-Seven.
+Nope.
+The room says, "Already taken."
+So my Worker tries again.
+Mugs Thirty-Seven.
 And when a friend joins Cake Forty-Two?
-Group one. Could an eight-character code repeat too?
+Group one!
+Create needs a new room. Join finds the old one.
+Could an eight-character code repeat too?
 ```
 
 ### On-screen text
 
-- **0.0s**  One code. Two groups.
-- **2.2s**  Local test · forced repeat
-- **9.4s**  POST /api/rooms
-- **14.9s**  CAKE42
-- **17.8s**  Code finds one Durable Object
-- **23.3s**  CAKE42 again
-- **27.6s**  409 · already taken
-- **29.8s**  MUGS37 · new room
-- **32.4s**  JOIN CAKE42 → first room
-- **34.9s**  Can longer codes repeat?
+- **0.00s**  2 groups. Same code.
+- **1.23s**  Wrong room?
+- **2.04s**  Local test · Force repeat
+- **4.47s**  Fake Expert · Remember these four?
+- **8.15s**  POST /api/rooms · Hub Worker · Game Worker
+- **12.60s**  6 characters · CAKE42
+- **16.09s**  The room code · Durable Object
+- **22.46s**  Group 2 · CAKE42 again
+- **24.50s**  Group project?
+- **27.21s**  Already taken · 409
+- **29.07s**  Worker retries · MUGS37
+- **32.08s**  Join CAKE42 · Teal joined Blue
+- **35.51s**  Create vs Join
+- **38.58s**  Can longer codes repeat?
 
 **Visual direction.** Show the real local test. Blue gets the first seat. Orange gets a different code. Teal joins Blue. Leave the successful join visible through the final beat.
 

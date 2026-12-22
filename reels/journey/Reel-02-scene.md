@@ -1,6 +1,6 @@
 # Reel 02 · One code, two groups
 
-**Review only** · 38 seconds before pauses · [Voiceover and caption](Scripts.md#part-2) · [Local test](Build-notes.md#evidence-2)
+**Rendered** · [Watch Reel 02](02-same-code.mp4) · 41.83 seconds · [Voiceover and caption](Scripts.md#part-2) · [Local test](Build-notes.md#evidence-2)
 
 The audience should be able to explain why creating and joining behave differently with the same code. This local demonstration uses fictional identities. Show only the staged seat labels.
 
@@ -13,36 +13,46 @@ Use a warm desk for the people and an ink-blue board for the request. Keep every
 ## Voiceover
 
 ```text
-2 groups. Same code. Wrong room?
+Two groups! Same code. Wrong room?
 I forced a duplicate in a local test.
 Remember the four friends in Fake Expert?
 When they tap Create Room,
 PlayRoom sends a request to my game Worker,
 a bit of code running on Cloudflare.
-It picks six random characters. Here, Cake Forty-Two.
+It picks six random characters.
+Here, Cake Forty-Two.
 I use that code to find one Durable Object.
 It remembers who's in that room.
-I save Blue's seat. Group 2 rolls Cake Forty-Two.
+I save Blue's seat.
+Group two rolls Cake Forty-Two.
 Surprise group project?
-Nope. The room says, "Already taken."
-So my Worker tries again. Mugs Thirty-Seven.
+Nope.
+The room says, "Already taken."
+So my Worker tries again.
+Mugs Thirty-Seven.
 And when a friend joins Cake Forty-Two?
-Group one. Could an eight-character code repeat too?
+Group one!
+Create needs a new room. Join finds the old one.
+Could an eight-character code repeat too?
 ```
 
 ## Shots
 
 | Seconds | Beat | Picture | Performance |
 | --- | --- | --- | --- |
-| 0.0–2.2 | The duplicate | Blue and orange phones drop CAKE42 on the same desk. The student looks from one to the other. | Three quick beats. Pause on “wrong room?” |
-| 2.2–7.6 | Local test | A switch marked “force repeat” clicks on. Pull back to the four friends from Fake Expert. | Stress “forced”. This is a test. |
-| 7.6–14.9 | The tap | Follow POST /api/rooms from the phone to the hub Worker and through its binding to the game Worker. | Explain “Worker” once in plain English. |
-| 14.9–21.1 | One address | Six character slots click into CAKE42. A single box marked Durable Object opens a player list. | Slow down for the new term. Let it sit. |
-| 21.1–26.5 | First seat | Blue sits under CAKE42. Orange sends Create. Both arrows land at the same room. | Say the second code just like the first. |
-| 26.5–29.8 | Conflict | A red 409 appears beside Orange. Blue stays seated. The student winces. | Dry “Surprise group project?” Pause. Quiet “Nope.” |
-| 29.8–32.4 | Retry | The orange request returns to the Worker. MUGS37 opens with its own orange seat. Keep both codes visible. | One small click. Resolve the music here. |
-| 32.4–34.9 | Join | Teal taps Join for CAKE42. Add a teal seat beside Blue. Orange stays put. | Emphasize “joins”. Pause before the result. |
-| 34.9–37.8 | One question | Six slots grow to eight. Show “Can longer codes repeat?” above the brand handle. Loop into matching codes. | Let the question hang. Keep the last beat clear. |
+| 0.00–2.04 | The duplicate | Two phones land on the desk with CAKE42. | The student looks back and forth. |
+| 2.04–4.47 | Local test | The illustrated Force repeat switch shows how the staged collision works. | Stress “forced”. |
+| 4.47–8.15 | Callback | The four friends from Fake Expert reappear. A finger taps Create Room. | Let the four faces settle. |
+| 8.15–12.60 | Request | Follow POST /api/rooms from the hub to the game Worker through a service binding. | Explain “Worker” in plain English. |
+| 12.60–16.09 | Code selection | Six rolling characters settle on CAKE42. | One tick per slot. |
+| 16.09–22.46 | One address | A Durable Object remembers the players. Blue takes the first seat. | Pause on the new term. |
+| 22.46–24.50 | Repeat | Orange draws CAKE42. The request goes to the same room. | Keep Blue visible. |
+| 24.50–27.21 | Group project | A mock assignment sheet appears over the student’s head. | Drop the music. Hold before “Nope.” |
+| 27.21–29.07 | Conflict | A 409 goes back to the Worker. Blue keeps the seat. | The student gives a dry look. |
+| 29.07–32.08 | Retry | The Worker picks MUGS37 for Orange. | Bring the music back. |
+| 32.08–35.51 | Join | Teal joins Blue in CAKE42. Orange stays in MUGS37. | Emphasize “joins”. |
+| 35.51–38.58 | Recap | Compare CREATE and JOIN above both rooms. | Let each label land with the voice. |
+| 38.58–41.83 | One question | Six slots grow to eight above both rooms. | Hold the question and brand handle. |
 
 ## Creator reply
 

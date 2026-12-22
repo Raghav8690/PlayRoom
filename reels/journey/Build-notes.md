@@ -34,7 +34,9 @@ Files still have to reach the browser. Only Fake Expert currently needs a room A
 | 54.2 | Cold Open Demo | Watch me unplug 3 games. | After the files load |
 | 45.0 | Permission | You can build a game without renting a server. | Start with a browser |
 
-103 words · 13 spoken beats · 37.5s estimated · 6 text cues · ready caption
+The [rendered episode](01-four-games.mp4) uses a real Perfect Cut example. A 60/40 split scores 80 because the two shares differ by 20 percentage points. The four fictional seats vote A → B, B → C, C → D and D → A. Each gets one vote, so the room starts a runoff. The four local winners are a hypothetical mistake.
+
+136 spoken words · 19 takes · 44.2s final · 42 subtitle groups · [caption](01-four-games-caption.txt)
 
 <a id="evidence-2"></a>
 
@@ -61,11 +63,11 @@ A new room picked CAKE42. A second create rolled CAKE42, got a conflict, retried
 
 | Score | Approach | Spoken opening | First screen |
 | ---: | --- | --- | --- |
-| 62.6 | The Verbatim Question | 2 groups. Same code. Wrong room? | One code. Two groups. |
+| 62.6 | The Verbatim Question | 2 groups. Same code. Wrong room? | 2 groups. Same code. |
 | 50.6 | Cold Open Demo | Watch PlayRoom pick the same code twice. | CAKE42 twice. Now what? |
 | 47.0 | The Objection | It's random. How could 2 codes match? | Random can repeat |
 
-104 words · 15 spoken beats · 37.8s estimated · 10 text cues · ready caption
+[Rendered episode](02-same-code.mp4) · 114 spoken words · 21 takes · 41.83s final · 42 subtitle groups · [caption](02-same-code-caption.txt)
 
 <a id="evidence-3"></a>
 

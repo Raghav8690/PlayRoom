@@ -82,6 +82,8 @@ Add the client under `src/games/<slug>/` and a Vite entry at `games/<slug>/index
 
 Include **How to play** in the game itself. Cover the objective, first move, input options and end condition. On mobile provide a visible How to play button opening a named dialog with step-by-step instructions. The browser suite checks every catalogue entry. A solo game needs no Worker binding. For a server-backed game, add its explicit route, service binding and tests in both environments.
 
+**Roughhouse** has a [local 3D obstacle course](services/roughhouse/README.md). After the root install, run `npm ci --prefix services/roughhouse` once, then `npm run roughhouse`. The [build plan](docs/roughhouse/README.md) tracks the next playable features. The local test has its own Node process and stays outside the public catalogue.
+
 ### Fake Expert rooms
 
 Leaving or disconnecting frees a seat when the server detects the disconnect. New players may join an ongoing game by code. If the fake leaves, a random remaining active player privately receives the same fake topic. If no active player remains, the next active entrant takes that role. Ballots targeting a departed player reopen. A runoff returns to a regular ballot if fewer than two candidates remain.

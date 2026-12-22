@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1300 885" width="1300" height="885" role="img" aria-labelledby="title desc">
+<title id="title">Roughhouse · ten player identities</title>
+<desc id="desc">Front silhouettes at identical scale. Every seat pairs a body colour with a number, symbol and ring.</desc>
+<defs>
+<g id="figure">
+<path d="M-15 53V68Q-40 83 -64 107Q-78 120 -66 139Q-53 138 -27 113Q-27 134 -32 155Q-36 174 -33 195Q-31 205 -20 205Q-9 205 -10 183C-9 155 9 155 10 183Q9 205 20 205Q31 205 33 195Q36 174 32 155Q27 134 27 113Q53 138 66 139Q78 120 64 107Q40 83 15 68V53Z"/>
+<circle cy="32.5" r="32.5"/>
+</g>
+<linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+<stop stop-color="#242c55"/>
+<stop offset="1" stop-color="#151b35"/>
+</linearGradient>
+</defs>
+<rect width="1300" height="885" rx="28" fill="#0c1026"/>
+<g font-family="DejaVu Sans, sans-serif" font-weight="bold" fill="#fffbef">
+<text x="48" y="42" fill="#7eeaca" letter-spacing="3" font-size="15">PLAYROOM    /    ROUGHHOUSE</text>
+<text x="46" y="94" font-size="43">One shape. Ten players.</text>
+<text x="1251" y="85" text-anchor="end" font-size="19" fill="#c4cbec">Front view   /   Default seat colours</text>
+<g transform="translate(159 129)" text-anchor="middle">
+<rect x="-115" y="0" width="230" height="348" fill="url(#panel)" rx="22" stroke="#31395a"/>
+<rect x="-48" y="15" height="41" width="96" rx="20" fill="#0b102b" stroke="#FF9A1F" stroke-width="1.6"/>
+<g transform="translate(-21 35)" fill="#FF9A1F">
+<circle r="10"/>
+</g>
+<text x="16" y="43" font-size="22">01</text>
+<ellipse cy="260" rx="78" ry="11" fill="#090f24" stroke="#FF9A1F" stroke-width="2.8" stroke-dasharray="none"/>
+<g transform="translate(0 72) scale(0.91)" stroke-linejoin="round">
+<use xlink:href="#figure" stroke-width="11" fill="#FF9A1F" stroke="#bb570d" opacity=".36"/>
+<use xlink:href="#figure" fill="#FF9A1F" stroke="#bb570d" stroke-width="3.6"/>
+<path d="M-22 18Q-22 12 -14 10" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".77"/>
+<ellipse cx="-17" cy="137" rx="2.4" ry="9.4" fill="#fff" opacity=".31"/>
+<path d="M-24 115L-26 147M24 115L26 147" stroke="#bb570d" opacity=".67" stroke-width="1.4"/>
+</g>
+<text y="302" font-size="22">Tangerine</text>
+<text y="329" font-family="DejaVu Sans Mono, monospace" font-size="17" fill="#FF9A1F">#FF9A1F</text>
+</g>
+<g transform="translate(404.5 129)" text-anchor="middle">
+<rect x="-115" y="0" width="230" height="348" fill="url(#panel)" rx="22" stroke="#31395a"/>
+<rect x="-48" y="15" height="41" width="96" rx="20" fill="#0b102b" stroke="#4FD8FF" stroke-width="1.6"/>
+<g transform="translate(-21 35)" fill="#4FD8FF">
+<path d="M0 -12L12 10H-12Z"/>
+</g>
+<text x="16" y="43" font-size="22">02</text>
+<ellipse cy="260" rx="78" ry="11" fill="#090f24" stroke="#4FD8FF" stroke-width="2.8" stroke-dasharray="18 7"/>
+<g transform="translate(0 72) scale(0.91)" stroke-linejoin="round">
+<use xlink:href="#figure" stroke-width="11" fill="#4FD8FF" stroke="#1478bd" opacity=".36"/>
+<use xlink:href="#figure" fill="#4FD8FF" stroke="#1478bd" stroke-width="3.6"/>
+<path d="M-22 18Q-22 12 -14 10" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".77"/>
+<ellipse cx="-17" cy="137" rx="2.4" ry="9.4" fill="#fff" opacity=".31"/>
+<path d="M-24 115L-26 147M24 115L26 147" stroke="#1478bd" opacity=".67" stroke-width="1.4"/>
+</g>
+<text y="302" font-size="22">Sky</text>
+<text y="329" font-family="DejaVu Sans Mono, monospace" font-size="17" fill="#4FD8FF">#4FD8FF</text>
+</g>
+<g transform="translate(650 129)" text-anchor="middle">
+<rect x="-115" y="0" width="230" height="348" fill="url(#panel)" rx="22" stroke="#31395a"/>
+<rect x="-48" y="15" height="41" width="96" rx="20" fill="#0b102b" stroke="#FF5066" stroke-width="1.6"/>
+<g transform="translate(-21 35)" fill="#FF5066">
+<rect x="-10" y="-10" width="20" height="20" rx="3"/>
+</g>
+<text x="16" y="43" font-size="22">03</text>
+<ellipse cy="260" rx="78" ry="11" fill="#090f24" stroke="#FF5066" stroke-width="2.8" stroke-dasharray="22 6 4 6"/>
+<g transform="translate(0 72) scale(0.91)" stroke-linejoin="round">
+<use xlink:href="#figure" stroke-width="11" fill="#FF5066" stroke="#b62146" opacity=".36"/>
+<use xlink:href="#figure" fill="#FF5066" stroke="#b62146" stroke-width="3.6"/>
+<path d="M-22 18Q-22 12 -14 10" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".77"/>
+<ellipse cx="-17" cy="137" rx="2.4" ry="9.4" fill="#fff" opacity=".31"/>
+<path d="M-24 115L-26 147M24 115L26 147" stroke="#b62146" opacity=".67" stroke-width="1.4"/>
+</g>
+<text y="302" font-size="22">Cherry</text>
+<text y="329" font-family="DejaVu Sans Mono, monospace" font-size="17" fill="#FF5066">#FF5066</text>
+</g>
+<g transform="translate(895.5 129)" text-anchor="middle">
+<rect x="-115" y="0" width="230" height="348" fill="url(#panel)" rx="22" stroke="#31395a"/>
+<rect x="-48" y="15" height="41" width="96" rx="20" fill="#0b102b" stroke="#B9E849" stroke-width="1.6"/>
+<g transform="translate(-21 35)" fill="#B9E849">
+<path d="M0 -13L12 0 0 13 -12 0Z"/>
+</g>
+<text x="16" y="43" font-size="22">04</text>
+<ellipse cy="260" rx="78" ry="11" fill="#090f24" stroke="#B9E849" stroke-width="2.8" stroke-dasharray="3 5"/>
+<g transform="translate(0 72) scale(0.91)" stroke-linejoin="round">
+<use xlink:href="#figure" stroke-width="11" fill="#B9E849" stroke="#638e17" opacity=".36"/>
+<use xlink:href="#figure" fill="#B9E849" stroke="#638e17" stroke-width="3.6"/>
+<path d="M-22 18Q-22 12 -14 10" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".77"/>
+<ellipse cx="-17" cy="137" rx="2.4" ry="9.4" fill="#fff" opacity=".31"/>
+<path d="M-24 115L-26 147M24 115L26 147" stroke="#638e17" opacity=".67" stroke-width="1.4"/>
+</g>
+<text y="302" font-size="22">Lime</text>
+<text y="329" font-family="DejaVu Sans Mono, monospace" font-size="17" fill="#B9E849">#B9E849</text>
+</g>
+<g transform="translate(1141 129)" text-anchor="middle">
+<rect x="-115" y="0" width="230" height="348" fill="url(#panel)" rx="22" stroke="#31395a"/>
+<rect x="-48" y="15" height="41" width="96" rx="20" fill="#0b102b" stroke="#A18BFF" stroke-width="1.6"/>
+<g transform="translate(-21 35)" fill="#A18BFF">
+<path d="M0 -13L4 -4 13 -4 6 3 8 13 0 7 -8 13 -6 3 -13 -4 -4 -4Z"/>
+</g>
+<text x="16" y="43" font-size="22">05</text>
+<ellipse cy="260" rx="78" ry="11" fill="#090f24" stroke="#A18BFF" stroke-width="2.8" stroke-dasharray="32 12"/>
+<g transform="translate(0 72) scale(0.91)" stroke-linejoin="round">
+<use xlink:href="#figure" stroke-width="11" fill="#A18BFF" stroke="#6049ba" opacity=".36"/>
+<use xlink:href="#figure" fill="#A18BFF" stroke="#6049ba" stroke-width="3.6"/>
+<path d="M-22 18Q-22 12 -14 10" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".77"/>
+<ellipse cx="-17" cy="137" rx="2.4" ry="9.4" fill="#fff" opacity=".31"/>
+<path d="M-24 115L-26 147M24 115L26 147" stroke="#6049ba" opacity=".67" stroke-width="1.4"/>
+</g>
+<text y="302" font-size="22">Violet</text>
+<text y="329" font-family="DejaVu Sans Mono, monospace" font-size="17" fill="#A18BFF">#A18BFF</text>
+</g>
+<g transform="translate(159 494)" text-anchor="middle">
+<rect x="-115" y="0" width="230" height="348" fill="url(#panel)" rx="22" stroke="#31395a"/>
+<rect x="-48" y="15" height="41" width="96" rx="20" fill="#0b102b" stroke="#FFDC45" stroke-width="1.6"/>
+<g transform="translate(-21 35)" fill="#FFDC45">
+<path d="M-4 -12H4V-4H12V4H4V12H-4V4H-12V-4H-4Z"/>
+</g>
+<text x="16" y="43" font-size="22">06</text>
+<ellipse cy="260" rx="78" ry="11" fill="#090f24" stroke="#FFDC45" stroke-width="2.8" stroke-dasharray="none"/>
+<g transform="translate(0 72) scale(0.91)" stroke-linejoin="round">
+<use xlink:href="#figure" stroke-width="11" fill="#FFDC45" stroke="#bd8316" opacity=".36"/>
+<use xlink:href="#figure" fill="#FFDC45" stroke="#bd8316" stroke-width="3.6"/>
+<path d="M-22 18Q-22 12 -14 10" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".77"/>
+<ellipse cx="-17" cy="137" rx="2.4" ry="9.4" fill="#fff" opacity=".31"/>
+<path d="M-24 115L-26 147M24 115L26 147" stroke="#bd8316" opacity=".67" stroke-width="1.4"/>
+</g>
+<text y="302" font-size="22">Sun</text>
+<text y="329" font-family="DejaVu Sans Mono, monospace" font-size="17" fill="#FFDC45">#FFDC45</text>
+</g>
+<g transform="translate(404.5 494)" text-anchor="middle">
+<rect x="-115" y="0" width="230" height="348" fill="url(#panel)" rx="22" stroke="#31395a"/>
+<rect x="-48" y="15" height="41" width="96" rx="20" fill="#0b102b" stroke="#27D6A0" stroke-width="1.6"/>
+<g transform="translate(-21 35)" fill="#27D6A0">
+<path d="M0 -13L12 -4 8 10 -8 10 -12 -4Z"/>
+</g>
+<text x="16" y="43" font-size="22">07</text>
+<ellipse cy="260" rx="78" ry="11" fill="#090f24" stroke="#27D6A0" stroke-width="2.8" stroke-dasharray="18 7"/>
+<g transform="translate(0 72) scale(0.91)" stroke-linejoin="round">
+<use xlink:href="#figure" stroke-width="11" fill="#27D6A0" stroke="#087e77" opacity=".36"/>
+<use xlink:href="#figure" fill="#27D6A0" stroke="#087e77" stroke-width="3.6"/>
+<path d="M-22 18Q-22 12 -14 10" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".77"/>
+<ellipse cx="-17" cy="137" rx="2.4" ry="9.4" fill="#fff" opacity=".31"/>
+<path d="M-24 115L-26 147M24 115L26 147" stroke="#087e77" opacity=".67" stroke-width="1.4"/>
+</g>
+<text y="302" font-size="22">Mint</text>
+<text y="329" font-family="DejaVu Sans Mono, monospace" font-size="17" fill="#27D6A0">#27D6A0</text>
+</g>
+<g transform="translate(650 494)" text-anchor="middle">
+<rect x="-115" y="0" width="230" height="348" fill="url(#panel)" rx="22" stroke="#31395a"/>
+<rect x="-48" y="15" height="41" width="96" rx="20" fill="#0b102b" stroke="#FF85CF" stroke-width="1.6"/>
+<g transform="translate(-21 35)" fill="#FF85CF">
+<path d="M9 8A12 12 0 1 1 3 -12A11 11 0 0 0 9 8"/>
+</g>
+<text x="16" y="43" font-size="22">08</text>
+<ellipse cy="260" rx="78" ry="11" fill="#090f24" stroke="#FF85CF" stroke-width="2.8" stroke-dasharray="22 6 4 6"/>
+<g transform="translate(0 72) scale(0.91)" stroke-linejoin="round">
+<use xlink:href="#figure" stroke-width="11" fill="#FF85CF" stroke="#be4291" opacity=".36"/>
+<use xlink:href="#figure" fill="#FF85CF" stroke="#be4291" stroke-width="3.6"/>
+<path d="M-22 18Q-22 12 -14 10" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".77"/>
+<ellipse cx="-17" cy="137" rx="2.4" ry="9.4" fill="#fff" opacity=".31"/>
+<path d="M-24 115L-26 147M24 115L26 147" stroke="#be4291" opacity=".67" stroke-width="1.4"/>
+</g>
+<text y="302" font-size="22">Bubblegum</text>
+<text y="329" font-family="DejaVu Sans Mono, monospace" font-size="17" fill="#FF85CF">#FF85CF</text>
+</g>
+<g transform="translate(895.5 494)" text-anchor="middle">
+<rect x="-115" y="0" width="230" height="348" fill="url(#panel)" rx="22" stroke="#31395a"/>
+<rect x="-48" y="15" height="41" width="96" rx="20" fill="#0b102b" stroke="#587EFF" stroke-width="1.6"/>
+<g transform="translate(-21 35)" fill="#587EFF">
+<path d="M0 12C-22 -3 -9 -18 0 -8C9 -18 22 -3 0 12Z"/>
+</g>
+<text x="16" y="43" font-size="22">09</text>
+<ellipse cy="260" rx="78" ry="11" fill="#090f24" stroke="#587EFF" stroke-width="2.8" stroke-dasharray="3 5"/>
+<g transform="translate(0 72) scale(0.91)" stroke-linejoin="round">
+<use xlink:href="#figure" stroke-width="11" fill="#587EFF" stroke="#2748ac" opacity=".36"/>
+<use xlink:href="#figure" fill="#587EFF" stroke="#2748ac" stroke-width="3.6"/>
+<path d="M-22 18Q-22 12 -14 10" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".77"/>
+<ellipse cx="-17" cy="137" rx="2.4" ry="9.4" fill="#fff" opacity=".31"/>
+<path d="M-24 115L-26 147M24 115L26 147" stroke="#2748ac" opacity=".67" stroke-width="1.4"/>
+</g>
+<text y="302" font-size="22">Cobalt</text>
+<text y="329" font-family="DejaVu Sans Mono, monospace" font-size="17" fill="#587EFF">#587EFF</text>
+</g>
+<g transform="translate(1141 494)" text-anchor="middle">
+<rect x="-115" y="0" width="230" height="348" fill="url(#panel)" rx="22" stroke="#31395a"/>
+<rect x="-48" y="15" height="41" width="96" rx="20" fill="#0b102b" stroke="#FFF2D4" stroke-width="1.6"/>
+<g transform="translate(-21 35)" fill="#FFF2D4">
+<path d="M2 -13L-10 3H-1L-4 14 10 -3H1L6 -13Z"/>
+</g>
+<text x="16" y="43" font-size="22">10</text>
+<ellipse cy="260" rx="78" ry="11" fill="#090f24" stroke="#FFF2D4" stroke-width="2.8" stroke-dasharray="32 12"/>
+<g transform="translate(0 72) scale(0.91)" stroke-linejoin="round">
+<use xlink:href="#figure" stroke-width="11" fill="#FFF2D4" stroke="#b99970" opacity=".36"/>
+<use xlink:href="#figure" fill="#FFF2D4" stroke="#b99970" stroke-width="3.6"/>
+<path d="M-22 18Q-22 12 -14 10" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".77"/>
+<ellipse cx="-17" cy="137" rx="2.4" ry="9.4" fill="#fff" opacity=".31"/>
+<path d="M-24 115L-26 147M24 115L26 147" stroke="#b99970" opacity=".67" stroke-width="1.4"/>
+</g>
+<text y="302" font-size="22">Vanilla</text>
+<text y="329" font-family="DejaVu Sans Mono, monospace" font-size="17" fill="#FFF2D4">#FFF2D4</text>
+</g>
+</g>
+</svg>

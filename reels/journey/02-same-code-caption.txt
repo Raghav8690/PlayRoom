@@ -1,0 +1,6 @@
+What would you expect if I used 8 characters instead of 6?
+
+I forced a room code collision in a local PlayRoom test. A Cloudflare Worker tried a second code. Joining the first one still reached the original room.
+
+Building PlayRoom 02 / 14 - @playroom.gamingworld
+#PlayRoom #BuildInPublic #BackendDevelopment

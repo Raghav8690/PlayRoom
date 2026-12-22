@@ -6,6 +6,10 @@ Each episode teaches one engineering decision through one action in PlayRoom. Le
 
 Keep the same English speaker. Deliver the setup briskly, slow down when a new technical term appears and leave air before the result. Use the reference Reels for pacing and structure. Keep the student’s own voice and appearance.
 
+**Current production reference**
+
+Use [Who needs a server?](01-four-games.mp4) and its [source kit](01-four-games-source.zip) for future episodes. The student keeps the original synthetic speaker blend of 47% hm_omega, 36% am_puck and 17% bm_fable. This cut uses en-us phonemization for clearer technical terms. Match the opening to take 00 and the dry reaction to takes 12 and 13. The source kit includes the character sheet, editable scenes, 19 voice takes and timing data.
+
 **Original introduction**
 
 The [first Reel](01-after-exams.mp4) establishes the student’s look and voice. The [source kit](01-after-exams-source.zip) contains the character sheet, acting poses, voice settings, recorded takes and rendering instructions.

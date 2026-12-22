@@ -6,6 +6,9 @@
   "scripts": {
     "dev": "wrangler dev --local -c wrangler.hub.jsonc -c wrangler.jsonc",
     "build": "tsc --noEmit && vite build && vite build --mode standalone",
+    "roughhouse": "npm --prefix services/roughhouse run build && node scripts/roughhouse.mjs",
+    "roughhouse:build": "npm --prefix services/roughhouse run build && tsc --noEmit && vite build dev/roughhouse",
+    "roughhouse:test": "npm --prefix services/roughhouse test && node --test tests/integration/roughhouse.mjs",
     "seo:check": "node --experimental-strip-types scripts/check-seo.mjs",
     "seo:cards": "node --experimental-strip-types scripts/render-game-cards.mjs",
     "preview": "wrangler dev --local -c wrangler.hub.jsonc -c wrangler.jsonc",
@@ -22,9 +25,12 @@
     "react-dom": "18.3.1"
   },
   "devDependencies": {
+    "@colyseus/sdk": "0.18.10",
     "@types/react": "18.3.28",
     "@types/react-dom": "18.3.7",
+    "@types/three": "0.187.0",
     "playwright-core": "1.65.2",
+    "three": "0.187.0",
     "typescript": "5.9.3",
     "vite": "6.4.6",
     "wrangler": "4.128.0"
