@@ -11,7 +11,7 @@ Keep the anonymous student from India and the same young adult voice. Use relaxe
 - [01 · Who needs a server?](#part-1) · 44.2s
 - [02 · One code, two groups](#part-2) · 41.83s
 - [03 · Why Cloudflare?](#part-3) · 30s target
-- [04 · How typing travels](#part-4) · 39.3s
+- [04 · How typing travels](#part-4) · 36.35s
 - [05 · Even the host gets one word](#part-5) · 34.2s
 - [06 · Whose clock counts?](#part-6) · 38.2s
 - [07 · Refresh without a reset](#part-7) · 36.7s
@@ -228,7 +228,9 @@ Building PlayRoom 03 / 14 · @playroom.gamingworld
 
 ## 04 · How typing travels
 
-**39.3s estimated** · Explain WebSockets and why short edits are grouped before sending.
+**36.35s final** · Explain WebSockets and why short edits are grouped before sending.
+
+[Video](04-typing.mp4) · [Cover](04-typing-cover.png) · [Instagram caption](04-typing-caption.txt) · [English subtitles](04-typing.srt) · [Editable source](04-typing-source.zip) · [Scene plan](Reel-04-scene.md)
 
 ### Voiceover
 
