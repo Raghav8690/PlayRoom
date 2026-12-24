@@ -1,0 +1,6 @@
+Tell me if 320 milliseconds would feel slow while typing.
+
+A WebSocket carries live clues in PlayRoom. The browser groups quick edits for 320 milliseconds, so a burst of typing can travel as one draft.
+
+Building PlayRoom 04 / 14 - @playroom.gamingworld
+#PlayRoom #BuildInPublic #WebSockets
