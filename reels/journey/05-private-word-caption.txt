@@ -1,0 +1,6 @@
+What would you keep private during a vote?
+
+In Fake Expert the server chooses each player's word before sending their view. The host gets the same privacy rules as everyone else.
+
+Building PlayRoom 05 / 14 - @playroom.gamingworld
+#PlayRoom #BuildInPublic #GameDev
