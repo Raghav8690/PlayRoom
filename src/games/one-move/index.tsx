@@ -9,6 +9,8 @@ import {faces} from './faces.ts'
 import {Faces,Levels,Portrait,Skip} from './Pickers.tsx'
 import {complete,loadProgress,unlocked,type Progress} from './progress.ts'
 import {read,save,silence,sound} from './device.ts'
+import {dismissBootLoader} from '../../loader/PlayRoomLoader'
+import '@fontsource-variable/fredoka'
 import '@fontsource/archivo-black/latin.css'
 import '@fontsource-variable/nunito'
 import './game.css'
@@ -173,6 +175,7 @@ function App() {
   }))
   const [muted,setMuted]=useState(()=>read('muted')==='true')
   useEffect(()=>silence,[])
+  useEffect(()=>{dismissBootLoader()},[])
   function mark(status:Progress[number]) {
     const next=complete(progress,level.index,status)
     save('progress',JSON.stringify(next))

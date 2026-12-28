@@ -9,6 +9,8 @@ import { GameDialog } from './GameDialog'
 import { EvidenceBoard } from './EvidenceBoard'
 import { PrivateRoom, lastRoom } from './PrivateRoom'
 import { previewCharacter, setSoundEnabled, soundEnabled, unlockAudio } from './audio'
+import { dismissBootLoader } from './loader/PlayRoomLoader'
+import '@fontsource-variable/fredoka'
 import './styles.css'
 
 function preference(key:string) {
@@ -29,6 +31,7 @@ function App() {
   const [en,setEnglish] = useState(() => preference('captions-english'))
   const [sound,setSound] = useState(soundEnabled)
   const [motionPaused,setMotionPaused] = useState(false)
+  useEffect(() => { dismissBootLoader() }, [])
   useEffect(() => {
     const scroll = new Lenis({ autoRaf: true, allowNestedScroll: true, respectReducedMotion: true })
     function releaseKeyboardScroll(event: KeyboardEvent) {

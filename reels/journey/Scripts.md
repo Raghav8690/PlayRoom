@@ -1,6 +1,6 @@
 # Building PlayRoom from the inside
 
-**14 short engineering stories · English voiceover · Episodes 01–02 rendered · Episodes 03–14 in review**
+**14 short engineering stories · English voiceover · Episodes 01–05 rendered · Episodes 06–14 in review**
 
 [Reel 02 scenes](Reel-02-scene.md) · [Technical notes and hook tests](Build-notes.md) · [PlayRoom](https://playroom.gamingworld.workers.dev/)
 
@@ -12,7 +12,7 @@ Keep the anonymous student from India and the same young adult voice. Use relaxe
 - [02 · One code, two groups](#part-2) · 41.83s
 - [03 · Why Cloudflare?](#part-3) · 30s target
 - [04 · How typing travels](#part-4) · 36.35s
-- [05 · Even the host gets one word](#part-5) · 34.2s
+- [05 · Even the host gets one word](#part-5) · 30.87s
 - [06 · Whose clock counts?](#part-6) · 38.2s
 - [07 · Refresh without a reset](#part-7) · 36.7s
 - [08 · The ghost is a recording](#part-8) · 34.2s
@@ -289,7 +289,9 @@ Building PlayRoom 04 / 14 - @playroom.gamingworld
 
 ## 05 · Even the host gets one word
 
-**34.2s estimated** · Build a different response for each player so private fields never travel to the wrong screen.
+**30.87s final** · Build a different response for each player so private fields never travel to the wrong screen.
+
+[Video](05-private-word.mp4) · [Cover](05-private-word-cover.png) · [Instagram caption](05-private-word-caption.txt) · [English subtitles](05-private-word.srt) · [Editable source](05-private-word-source.zip) · [Scene plan](Reel-05-scene.md) · [Build notes](Reel-05-build.md)
 
 ### Voiceover
 
@@ -311,13 +313,14 @@ Should the host see who voted for whom?
 
 ### On-screen text
 
-- **0.0s**  What did the host receive?
-- **8.4s**  Library · Bookshop
-- **11.6s**  Bad idea · send both
-- **17.1s**  Blur leaves the data there
-- **20.0s**  One reply per player
-- **25.8s**  Host gets one word too
-- **31.3s**  Which vote details stay private?
+- **0.0s**  One word. Stays private.
+- **2.59s**  Spellcheck left the chat
+- **5.40s**  Same game. Private clues.
+- **11.66s**  The bad idea
+- **14.18s**  Blur still sends both
+- **18.60s**  One reply per player
+- **25.62s**  The host is a player too
+- **28.47s**  Your turn
 
 **Visual direction.** Use a fictional deal. Compare two sanitized reply cards, including the host. Show the blurred design as a rejected sketch, never as a real PlayRoom leak.
 

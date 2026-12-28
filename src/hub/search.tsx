@@ -5,6 +5,7 @@ import {Instructions as EscapeGuide} from '../games/escape-your-past/guide'
 import {Instructions as BluffGuide} from '../games/fake-expert/guide'
 import {Instructions as CutGuide} from '../games/perfect-cut/guide'
 import {Instructions as MoveGuide} from '../games/one-move/guide'
+import {PlayRoomLoader,loaderMessages} from '../loader/PlayRoomLoader'
 
 const origin='https://playroom.gamingworld.workers.dev'
 const home={
@@ -104,7 +105,16 @@ export function renderPage(html:string,path:string,noindex:boolean,verification?
   if(!page) throw new Error('Missing PlayRoom catalogue entry for '+path)
   const head=renderToStaticMarkup(<PageHead page={page} noindex={noindex} verification={verification}/>)
   const body='art' in page ? renderToStaticMarkup(<GameIntro game={page}/>) : renderToString(<Hub/>)
+  // Static boot splash outside #root: visible while the entry bundle loads,
+  // removed by the entry once its game is ready. The hub copy stays hidden
+  // unless loading is slow, so prerendered content is never covered on a
+  // fast load. Without JavaScript the noscript rule hides it, leaving the
+  // prerendered intro/hub usable exactly as before.
+  const loader=renderToStaticMarkup(<PlayRoomLoader boot delayed={page===home}
+    messages={loaderMessages[path] ?? loaderMessages['/']}/>)
+    +'<noscript><style>.playroom-loader{display:none!important}</style></noscript>'
   return html.replace('<!--page-head-->',()=>head).replace('<!--page-body-->',()=>body)
+    .replace('<!--page-loader-->',()=>loader)
 }
 
 // Only public catalogue paths belong here. Never include room codes, scores or seeds.

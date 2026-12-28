@@ -1,0 +1,7 @@
+__pycache__/
+delivery/
+soundlog
+audio.wav
+encoded.mp4
+*.onnx
+voices.bin
