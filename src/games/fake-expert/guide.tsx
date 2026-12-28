@@ -1,6 +1,6 @@
 export function Instructions() {
   return <>
-    <p><strong>Find the Fake Expert.</strong> Each round, the Real Experts get the same secret topic. The Fake Expert gets a similar one. If you’re the fake, try to blend in.</p>
+    <p><strong>Find the Fake Expert.</strong> This imposter word game gives the Real Experts the same secret topic each round. The Fake Expert — the imposter — gets a similar one. If you’re the fake, try to blend in.</p>
     <ol>
       <li><strong>Join a room.</strong> Gather 4–8 players and select <em>Ready up</em>. The host chooses the clue mode and number of rounds, then starts the game.</li>
       <li><strong>Give a clue.</strong> On your turn, you have 60 seconds to write a clue, answer a question, or draw. Keep the topic’s name secret. For example, if your topic is “umbrella,” you might say “I keep one by the door.”</li>

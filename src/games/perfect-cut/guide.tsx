@@ -1,7 +1,7 @@
 export function Instructions() {
   return <>
     <ol>
-      <li><b>Aim for two equal areas.</b> Start in the space outside the shape, drag through it and release beyond the opposite edge.</li>
+      <li><b>Make the perfect split.</b> Aim for two equal areas. Start in the space outside the shape, drag through it and release beyond the opposite edge.</li>
       <li><b>One straight cut.</b> Only the start and end points count. Cross the whole shape, including any gaps. Misses and short swipes are free.</li>
       <li><b>Check the split.</b> Pieces of the same color count together. Your points equal twice the smaller percentage. A 40/60 split earns 80 points. A 50/50 split earns 100.</li>
       <li><b>Daily five.</b> Make one valid cut per shape. Your five scores add up to a maximum of 500. A new set arrives at midnight UTC. Retry starts the whole set again.</li>

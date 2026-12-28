@@ -1,5 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {GameDialog} from '../GameDialog'
+import {SiteFooter} from '../SiteFooter'
+import {SiteServices} from '../SiteServices'
 import {games} from './catalogue'
 
 const paths = {
@@ -96,6 +98,7 @@ export function Hub() {
         <svg viewBox="0 0 66 72" aria-hidden="true"><path d="M30 4Q35 31 57 34Q34 37 30 64Q24 39 4 34Q24 32 30 4Z" fill="#ffcb3b" stroke="#211c2b" strokeWidth="4" strokeLinejoin="round"/></svg>
       </h1>
       <p className="tagline">Free online games for one player or a room full of friends.</p>
+      <p className="intro">PlayRoom Gaming World has free web games for phone and computer. Open a private room for a multiplayer imposter word game with friends, or play solo: a daily cut-in-half puzzle, a domino chain reaction challenge and a ghost arcade run. No download, no account.</p>
       <div className="shelf">
         {games.map(game => <GameCard key={game.href} game={game}/>)}
       </div>
@@ -103,23 +106,22 @@ export function Hub() {
         <h2 id="guide-title">Find a game for your next break</h2>
         <details>
           <summary>Which games can I play by myself?</summary>
-          <p>For a quick puzzle, try <a href="/games/perfect-cut/">Perfect Cut</a>. Draw one line through a shape and see how close you get to a 50/50 split. The daily five gives you a score out of 500.</p>
-          <p>For a longer run, <a href="/games/escape-your-past/">Escape Your Past</a> turns your old routes into ghosts. Leave gaps in your path so you can dodge them when you circle back for diamonds.</p>
+          <p>For a quick puzzle, try <a href="/games/perfect-cut/">Perfect Cut</a>. Draw one line through a shape and see how close you get to the perfect split: 50/50. The daily five gives you a score out of 500.</p>
+          <p>For a longer run, <a href="/games/escape-your-past/">Escape Your Past</a> turns your old routes into ghosts that chase you — dodge your past self. Leave gaps in your path so you can dodge them when you circle back for diamonds.</p>
+          <p>For a one-shot physics puzzle, try <a href="/games/one-move/">One Move</a>. Aim at a gold star to send dominoes flying, or try a bounce off the ceiling. Each level gives you a single shot.</p>
         </details>
         <details>
           <summary>What’s a fun game to play online with friends?</summary>
-          <p>Gather four to eight players for <a href="/games/fake-expert/">Fake Expert</a>. Send the private room link to your group. One player gets a different topic. Give clues, compare answers and vote on who’s bluffing.</p>
+          <p>Gather four to eight players for <a href="/games/fake-expert/">Fake Expert</a>, a multiplayer imposter word game. Send the private room link to your group. One player, the imposter, gets a different topic. Give clues, compare answers and vote on who’s bluffing.</p>
           <p>Playing at different times? Send a score challenge from any solo game so a friend can try the same board or puzzle.</p>
         </details>
         <details>
           <summary>Can I play these web games on my phone?</summary>
           <p>Yes. Open a game in your phone’s browser and play with touch controls. You can also use a computer. The games are free, with no installation or account required.</p>
         </details>
-        <details>
-          <summary>Is PlayRoom an alternative to Poki?</summary>
-          <p>PlayRoom is an independent collection of browser games. If you like jumping straight into a physics puzzle, start with <a href="/games/one-move/">One Move</a>. Aim at a gold star to send dominoes flying, or try a bounce off the ceiling. Each level gives you a single shot.</p>
-        </details>
       </section>
+      <SiteFooter/>
+      <SiteServices/>
     </main>
   </>
 }

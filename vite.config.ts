@@ -15,6 +15,12 @@ function playRoomPages(standalone:boolean):Plugin {
         html:renderPage(html,path,noindex,process.env.GOOGLE_SITE_VERIFICATION),
         tags:[
           {
+            // Google Consent Mode v2 defaults must run before GTM/AdSense.
+            // Denied unless a stored choice grants analytics/ads storage.
+            tag:'script',injectTo:'head-prepend',
+            children:`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}try{var c=JSON.parse(localStorage.getItem('playroom-consent-v1')||'null')}catch(e){c=null}gtag('consent','default',{ad_storage:c&&c.ads?'granted':'denied',analytics_storage:c&&c.analytics?'granted':'denied',ad_user_data:c&&c.ads?'granted':'denied',ad_personalization:c&&c.ads?'granted':'denied',wait_for_update:500});`,
+          },
+          {
             tag:'script',injectTo:'head-prepend',
             attrs:{async:true,src:'https://www.googletagmanager.com/gtm.js?id=GTM-NJ894ZQ5'},
           },
@@ -57,7 +63,8 @@ export default defineConfig(({mode}) => {
     } : {
       build:{
         rollupOptions:{
-          input:['index.html',...games.map(game=>game.href.slice(1)+'index.html')],
+          input:['index.html',...games.map(game=>game.href.slice(1)+'index.html'),
+            'privacy-policy/index.html','terms/index.html','about/index.html','contact/index.html'],
         },
       },
     }),

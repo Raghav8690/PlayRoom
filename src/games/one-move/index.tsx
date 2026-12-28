@@ -2,6 +2,8 @@ import {Instructions} from './guide.tsx'
 import {useEffect,useReducer,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {GameDialog} from '../../GameDialog'
+import {SiteFooter} from '../../SiteFooter'
+import {SiteServices} from '../../SiteServices'
 import {Arena} from './Arena.tsx'
 import {boards,challenge,maxScore,path} from './boards.ts'
 import {Round,LIMIT} from './round.ts'
@@ -217,6 +219,7 @@ function App() {
     {invite.index>unlocked(progress) && <p className="pending" role="status">
       Level {invite.index+1} is locked. Clear or skip earlier levels to open it.
     </p>}
+    <SiteFooter/><SiteServices/>
   </>
 }
 

@@ -43,7 +43,13 @@ after(async () => {
 })
 
 async function page(width = 1280,height = 860,options = {}) {
-  const p = await browser.newPage({baseURL:origin, viewport:{width,height},...options})
+  const {skipConsent,...pageOptions} = options
+  const p = await browser.newPage({baseURL:origin, viewport:{width,height},...pageOptions})
+  // Most scenarios start from an already-consented visit so the cookie
+  // banner does not cover game controls; consent-specific tests opt out.
+  if (!skipConsent) await p.addInitScript(()=>{
+    try { localStorage.setItem('playroom-consent-v1',JSON.stringify({analytics:true,ads:true,ts:0,version:1})) } catch {}
+  })
   // Exercise the tags without sending test visits or room URLs to analytics providers.
   await p.route('https://www.googletagmanager.com/**',route=>route.fulfill({contentType:'application/javascript',body:''}))
   await p.route(cloudflareBeacon,route=>route.fulfill({contentType:'application/javascript',body:''}))
@@ -70,7 +76,7 @@ test('Google Search Console can fetch the original verification file without a r
 
 test('the homepage and games load Google Tag Manager and Cloudflare Web Analytics once each',async()=>{
   const src='https://www.googletagmanager.com/gtm.js?id=GTM-NJ894ZQ5'
-  const p=await page()
+  const p=await page(1280,860,{skipConsent:true})
   const requests=[]
   p.on('request',r=>{
     if(r.url().startsWith('https://www.googletagmanager.com/') || r.url()===cloudflareBeacon) requests.push(r.url())
@@ -83,9 +89,16 @@ test('the homepage and games load Google Tag Manager and Cloudflare Web Analytic
     assert.equal(await beacon.getAttribute('src'),cloudflareBeacon)
     assert.equal(await beacon.getAttribute('type'),'module')
     assert.deepEqual(JSON.parse(await beacon.getAttribute('data-cf-beacon')),{token:'90e134e7b53e4efb8ed909e2bc972cc4'})
-    assert.equal(await p.locator('head > script[async]:first-child').getAttribute('src'),src)
-    assert(await p.evaluate(()=>window.dataLayer.length===1 && window.dataLayer[0][0]==='js' &&
-      window.dataLayer[0][1] instanceof Date && typeof window.gtag==='function'))
+    assert.equal(await p.locator('head > script[async][src="'+src+'"]').count(),1)
+    assert(await p.evaluate(()=>{
+      const layers=[...window.dataLayer].map(e=>Array.from(e))
+      const consent=layers.find(e=>e[0]==='consent'&&e[1]==='default')
+      const js=layers.find(e=>e[0]==='js')
+      return Boolean(consent && js && js[1] instanceof Date && typeof window.gtag==='function' &&
+        consent[2].ad_storage==='denied' && consent[2].analytics_storage==='denied' &&
+        consent[2].ad_user_data==='denied' && consent[2].ad_personalization==='denied' &&
+        layers.indexOf(consent)<layers.indexOf(js))
+    }))
   }
   const legacy=readFileSync('dist-legacy/index.html','utf8')
   assert.equal(legacy.split(src).length-1,1)
@@ -165,6 +178,55 @@ test('the public HTML and sitemap expose the same playable games without JavaScr
   const legacy=readFileSync('dist-legacy/index.html','utf8')
   assert.match(legacy,/name="robots" content="noindex, follow"/)
   assert(legacy.includes('rel="canonical" href="'+site+roomPath+'"'))
+  await p.close()
+})
+
+test('legal and information pages are prerendered and linked, and the consent choice persists',async()=>{
+  const site='https://playroom.gamingworld.workers.dev'
+  const info=[
+    ['/privacy-policy/','Privacy Policy','Google AdSense'],
+    ['/terms/','Terms & Conditions','private'],
+    ['/about/','About Us','Fake Expert'],
+    ['/contact/','Contact Us','WhatsApp'],
+  ]
+  const nojs=await page(375,740,{javaScriptEnabled:false})
+  await nojs.goto('/')
+  assert.deepEqual(
+    await nojs.locator('.site-footer nav a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
+    ['/about/','/contact/','/privacy-policy/','/terms/'])
+  for(const [path,name,needle] of info){
+    const response=await nojs.goto(path)
+    assert.equal(response.status(),200)
+    assert.equal(await nojs.locator('h1').count(),1)
+    assert.equal(await nojs.locator('h1').innerText(),name)
+    assert.equal(await nojs.locator('link[rel=canonical]').getAttribute('href'),site+path)
+    assert((await nojs.locator('article').innerText()).includes(needle),path+' should mention '+needle)
+    assert((await nojs.locator('article h2').count())>=2)
+  }
+  await nojs.close()
+  const p=await page(1280,860,{skipConsent:true})
+  await p.goto('/')
+  const banner=p.getByRole('dialog',{name:'Cookie consent'})
+  await banner.waitFor()
+  await button(p,'Reject non-essential').click()
+  await banner.waitFor({state:'detached'})
+  assert.deepEqual(await p.evaluate(()=>{
+    const c=JSON.parse(localStorage.getItem('playroom-consent-v1'));return [c.analytics,c.ads]
+  }),[false,false])
+  assert(await p.evaluate(()=>[...window.dataLayer].some(e=>e[0]==='consent'&&e[1]==='update'&&
+    e[2].ad_storage==='denied'&&e[2].analytics_storage==='denied')))
+  await button(p,'Cookie settings').click()
+  await banner.waitFor()
+  // Reopening from the footer lands directly in the preferences view.
+  await p.getByLabel(/Analytics cookies/).check()
+  await button(p,'Save choices').click()
+  await banner.waitFor({state:'detached'})
+  assert.deepEqual(await p.evaluate(()=>{
+    const c=JSON.parse(localStorage.getItem('playroom-consent-v1'));return [c.analytics,c.ads]
+  }),[true,false])
+  await p.goto('/privacy-policy/')
+  assert.equal(await p.getByRole('dialog',{name:'Cookie consent'}).count(),0)
+  assert.equal(await p.locator('h1').innerText(),'Privacy Policy')
   await p.close()
 })
 

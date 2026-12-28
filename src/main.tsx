@@ -10,6 +10,8 @@ import { EvidenceBoard } from './EvidenceBoard'
 import { PrivateRoom, lastRoom } from './PrivateRoom'
 import { previewCharacter, setSoundEnabled, soundEnabled, unlockAudio } from './audio'
 import { dismissBootLoader } from './loader/PlayRoomLoader'
+import { SiteFooter } from './SiteFooter'
+import { SiteServices } from './SiteServices'
 import '@fontsource-variable/fredoka'
 import './styles.css'
 
@@ -85,7 +87,7 @@ function App() {
       <EvidenceBoard note={caption('home',en,captionOffset)} paused={motionPaused} onToggleMotion={()=>setMotionPaused(!motionPaused)}/></div>
       <div className="lineup-title"><h2>Meet the lineup</h2><span>Pick a character to play</span></div><div className="lineup">{cast.map(([id,name,color])=><button key={id} style={{backgroundColor:color}} onClick={()=>{previewCharacter(id);setPrivateAvatar(id);setPrivateMode('create')}}><Portrait id={id}/><span>{name}</span></button>)}</div>
       <details><summary>Privacy and table rules</summary><p>Keep personal information out of chat, be kind and keep the topic secret.</p></details></>}
-  </main></>
+  </main><SiteFooter/><SiteServices/></>
 }
 
 createRoot(document.getElementById('root')!).render(<App />)
