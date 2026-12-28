@@ -6,6 +6,7 @@ import {Instructions as BluffGuide} from '../games/fake-expert/guide'
 import {Instructions as CutGuide} from '../games/perfect-cut/guide'
 import {Instructions as MoveGuide} from '../games/one-move/guide'
 import {PlayRoomLoader,loaderMessages} from '../loader/PlayRoomLoader'
+import {InfoPage} from '../info/content'
 
 const origin='https://playroom.gamingworld.workers.dev'
 const home={
@@ -14,8 +15,21 @@ const home={
   description:'Free browser games: an imposter word game with friends, a daily 50/50 puzzle, domino chain reactions and ghost arcade runs. No download or sign-up.',
 }
 type Game=typeof games[number]
-type Page=Game | typeof home
-const pages:Page[]=[home,...games]
+// Legal/information pages share the prerender pipeline (title, canonical,
+// structured data, boot loader) but are linked from the footer rather than
+// listed in the sitemap, which stays scoped to the playable catalogue.
+const infoPages=[
+  {href:'/privacy-policy/',name:'Privacy Policy',title:'Privacy Policy – PlayRoom Gaming World',
+    description:'How PlayRoom Gaming World handles local game storage, multiplayer rooms, analytics and Google AdSense advertising cookies, and how to manage your choices.'},
+  {href:'/terms/',name:'Terms & Conditions',title:'Terms & Conditions – PlayRoom Gaming World',
+    description:'The terms for playing PlayRoom Gaming World games: private rooms, player conduct, virtual scores, advertising, availability and liability.'},
+  {href:'/about/',name:'About Us',title:'About Us – PlayRoom Gaming World',
+    description:'PlayRoom Gaming World is a free collection of browser games: an imposter word game with friends plus daily puzzles, domino chain reactions and a ghost arcade run.'},
+  {href:'/contact/',name:'Contact Us',title:'Contact Us – PlayRoom Gaming World',
+    description:'Contact PlayRoom Gaming World on WhatsApp for general questions, Fake Expert feedback, bug reports and privacy requests. No account or sign-up needed.'},
+]
+type Page=Game | typeof home | typeof infoPages[number]
+const pages:Page[]=[home,...games,...infoPages]
 // Import only the rules here. The browser still loads each engine on its own page.
 const guides:Record<string,()=>JSX.Element>={
   '/games/escape-your-past/':EscapeGuide,
@@ -29,6 +43,15 @@ const image=(page:Page)=>origin+'/share/'+('art' in page ? page.art.slice(1,-4) 
 function structuredData(page:Page) {
   const website={'@type':'WebSite','@id':origin+'/#website',name:home.name,alternateName:'PlayRoom Gaming World',url:url(home),inLanguage:'en'}
   const common={name:page.name,description:page.description,url:url(page),image:image(page),inLanguage:'en'}
+  if(!('art' in page) && page!==home) {
+    return {'@context':'https://schema.org','@graph':[website,{
+      '@type':'WebPage',...common,isPartOf:{'@id':website['@id']},
+    },{
+      '@type':'BreadcrumbList',itemListElement:[home,page].map((item,i)=>({
+        '@type':'ListItem',position:i+1,name:item.name,item:url(item),
+      })),
+    }]}
+  }
   if(!('art' in page)) {
     return {'@context':'https://schema.org','@graph':[website,{
       '@type':'CollectionPage',...common,isPartOf:{'@id':website['@id']},
@@ -104,7 +127,8 @@ export function renderPage(html:string,path:string,noindex:boolean,verification?
   const page=pages.find(entry=>entry.href===path)
   if(!page) throw new Error('Missing PlayRoom catalogue entry for '+path)
   const head=renderToStaticMarkup(<PageHead page={page} noindex={noindex} verification={verification}/>)
-  const body='art' in page ? renderToStaticMarkup(<GameIntro game={page}/>) : renderToString(<Hub/>)
+  const body='art' in page ? renderToStaticMarkup(<GameIntro game={page}/>)
+    : page===home ? renderToString(<Hub/>) : renderToStaticMarkup(<InfoPage path={page.href}/>)
   // Static boot splash outside #root: visible while the entry bundle loads,
   // removed by the entry once its game is ready. The hub copy stays hidden
   // unless loading is slow, so prerendered content is never covered on a
@@ -118,7 +142,8 @@ export function renderPage(html:string,path:string,noindex:boolean,verification?
 }
 
 // Only public catalogue paths belong here. Never include room codes, scores or seeds.
+// Legal/info pages are discoverable through the footer links on every page.
 export const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n'+
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
-  pages.map(page=>'  <url><loc>'+url(page)+'</loc></url>').join('\n')+'\n</urlset>\n'
+  [home,...games].map(page=>'  <url><loc>'+url(page)+'</loc></url>').join('\n')+'\n</urlset>\n'
 export const robots='User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: '+origin+'/sitemap.xml\n'

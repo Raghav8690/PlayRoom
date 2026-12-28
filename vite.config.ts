@@ -57,7 +57,8 @@ export default defineConfig(({mode}) => {
     } : {
       build:{
         rollupOptions:{
-          input:['index.html',...games.map(game=>game.href.slice(1)+'index.html')],
+          input:['index.html',...games.map(game=>game.href.slice(1)+'index.html'),
+            'privacy-policy/index.html','terms/index.html','about/index.html','contact/index.html'],
         },
       },
     }),
