@@ -10,8 +10,8 @@ import {PlayRoomLoader,loaderMessages} from '../loader/PlayRoomLoader'
 const origin='https://playroom.gamingworld.workers.dev'
 const home={
   href:'/', name:'PlayRoom',
-  title:'PlayRoom – Free Online Games to Play Solo or With Friends',
-  description:'Play fun, free online games in your browser. Try arcade runs, daily puzzles and domino challenges, or invite friends to a private party game. No downloads.',
+  title:'PlayRoom Gaming World – Free Browser Games With Friends',
+  description:'Free browser games: an imposter word game with friends, a daily 50/50 puzzle, domino chain reactions and ghost arcade runs. No download or sign-up.',
 }
 type Game=typeof games[number]
 type Page=Game | typeof home
@@ -27,7 +27,7 @@ const url=(page:Page)=>origin+page.href
 const image=(page:Page)=>origin+'/share/'+('art' in page ? page.art.slice(1,-4) : 'playroom')+'.png'
 
 function structuredData(page:Page) {
-  const website={'@type':'WebSite','@id':origin+'/#website',name:home.name,url:url(home),inLanguage:'en'}
+  const website={'@type':'WebSite','@id':origin+'/#website',name:home.name,alternateName:'PlayRoom Gaming World',url:url(home),inLanguage:'en'}
   const common={name:page.name,description:page.description,url:url(page),image:image(page),inLanguage:'en'}
   if(!('art' in page)) {
     return {'@context':'https://schema.org','@graph':[website,{

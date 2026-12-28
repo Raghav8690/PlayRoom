@@ -21,7 +21,7 @@ export function Instructions() {
       <li><b>Move your emoji.</b> Drag the joystick, drag on the board or use WASD or the arrow keys. Tap ••• or press P or Escape to pause.</li>
       <li><b>Hold to boost.</b> Hold Boost with a second thumb, or hold Shift or Space while moving. Go {Math.round((BOOST-1)*100)}% faster. Release to slow down. Ghosts replay boosted moves too.</li>
       <li><b>Collect {TARGET} diamonds per board.</b> Each gives 10 points. The mint bar shows your progress. As you collect more, diamonds refill more slowly and blocks arrive faster.</li>
-      <li><b>Dodge your past.</b> Every 10 seconds, another ghost repeats your last route. Dashed circles warn where ghosts will appear. Start with one ghost at a time. More can join as you collect diamonds, up to six. Later waves move more slowly.</li>
+      <li><b>Dodge your past self.</b> Every 10 seconds, another ghost repeats your last route. Dashed circles warn where ghosts will appear. Start with one ghost at a time. More can join as you collect diamonds, up to six. Later waves move more slowly.</li>
       <li><b>Take the gold tunnel.</b> At {TARGET} diamonds, steer into the spiral on a random edge. Leave the blocks and ghosts behind. Keep your score and get five clear seconds.</li>
       <li><b>Stay alive.</b> A ghost catches you on contact unless you’re invisible. Longest time wins. Points break ties.</li>
     </ol>

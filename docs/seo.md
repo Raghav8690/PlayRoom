@@ -8,13 +8,13 @@ Claude SEO 3.0.0 checked the raw HTML captured from the live site on 16 December
 
 | Page | Findings on the saved live HTML | Findings on the new build | Search intent |
 | --- | ---: | ---: | --- |
-| PlayRoom | 5 | 0 | Free online games, fun browser games, web games for phones and computers |
-| Escape Your Past | 4 | 0 | Arcade survival game, dodge your own ghosts |
-| Fake Expert | 4 | 0 | Online party game for 4–8 friends, private bluffing game |
-| Perfect Cut | 4 | 0 | Free shape puzzles, daily 50/50 cutting challenge |
-| One Move | 4 | 0 | Domino chain reaction game, online physics puzzles |
+| PlayRoom | 5 | 0 | PlayRoom Gaming World, free browser games, web games no download, games to play with friends online |
+| Escape Your Past | 4 | 0 | Ghost arcade survival game, dodge your past self |
+| Fake Expert | 4 | 0 | Imposter game online, multiplayer imposter word game, bluffing party game, social deduction game |
+| Perfect Cut | 4 | 0 | Cut in half game, perfect split game, daily 50/50 puzzle |
+| One Move | 4 | 0 | Domino chain reaction game, one-shot physics puzzle |
 
-These are automated on-page findings. Google indexing, keyword positions, real-user performance and traffic need separate measurement. The hub answers a comparison question about Poki and identifies PlayRoom as an independent site. Keep the PlayRoom name and each game’s own terms in page titles.
+These are automated on-page findings. Google indexing, keyword positions, real-user performance and traffic need separate measurement. Page titles push the PlayRoom Gaming World name to stand apart from other sites called PlayRoom, while the short PlayRoom name stays in structured data and display. Keep each game’s own terms in page titles, and use a search synonym such as “imposter” naturally once in the title, description and guide. Never add keyword lists, competitor lists, or hack/cheat/mod/unblocked wording.
 
 ## Publish and verify with Google
 
@@ -23,6 +23,8 @@ These are automated on-page findings. Google indexing, keyword positions, real-u
 3. Push the changes, including the Google file, to `develop` for testing. Merge the release into `main` to deploy to production. The development pages and standalone Fake Expert build are marked `noindex`.
 4. After production deployment, open the [verification URL](https://playroom.gamingworld.workers.dev/google9a0ef45dcfb4f0a1.html) in a private window. Check that it shows only `google-site-verification: google9a0ef45dcfb4f0a1.html`. Click **Verify** in Search Console, then [submit the sitemap](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap) under **Sitemaps** using [sitemap.xml](https://playroom.gamingworld.workers.dev/sitemap.xml).
 5. Use **URL inspection** to test the live homepage and one game. Check the rendered content and canonical URL, then request indexing. Under **Performance → Search results**, compare clicks, impressions and click-through rate by page and query. Review PlayRoom searches separately from searches for individual game types.
+
+As of 26 December 2026 the homepage is indexed. The four game pages were discovered from the sitemap but not yet crawled, so after a title or copy deploy, request indexing once for each changed page and re-check **Pages** weekly for the Discovered → Crawled → Indexed transition. Remove any mistakenly submitted sitemap variant (for example `/sitemaps.xml`) from the Sitemaps report.
 
 The optional **HTML tag** method uses the GitHub Actions repository variable `GOOGLE_SITE_VERIFICATION`. Only set it when using that separate method. Its value is the tag’s `content` value without quotes.
 

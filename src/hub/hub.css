@@ -203,7 +203,8 @@ body:has(dialog[open]) {overflow:hidden}
 @media(prefers-reduced-motion:reduce){* {transition:none!important;animation:none!important}}
 
 h1 {margin-bottom:12px}
-.tagline {margin:0 auto clamp(24px,4vh,42px);text-align:center;max-width:38em;text-wrap:balance}
+.tagline {margin:0 auto 12px;text-align:center;max-width:38em;text-wrap:balance}
+.intro {margin:0 auto clamp(24px,4vh,42px);text-align:center;max-width:44em;text-wrap:balance}
 .guide {max-width:760px;margin:clamp(52px,8vh,92px) auto 0}
 .guide h2 {font-size:clamp(1.42rem,3.5vw,2rem);margin-bottom:20px;text-wrap:balance}
 .guide details {border-top:2px solid #e4d8c2}
