@@ -1,22 +1,22 @@
-# Graph Report - PlayRoom  (2026-12-21)
+# Graph Report - PlayRoom  (2026-12-26)
 
 ## Corpus Check
-- 152 files · ~195,886 words
+- 205 files · ~218,464 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 12 file(s) not represented in the graph (top: .zip 5, .srt 3, (none) 2)
+- Unclassified: 25 file(s) not represented in the graph (top: .zip 7, .srt 7, .ttf 4)
 
 ## Summary
-- 1694 nodes · 3343 edges · 134 communities (122 shown, 12 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 138 edges (avg confidence: 0.85)
+- 2052 nodes · 4571 edges · 153 communities (138 shown, 15 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 156 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `88cf2eb8`
+- Built from commit: `d91864dc`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- PrivateRoom.tsx
+- main.tsx
 - private-match.ts
 - release-pr
 - Fake Expert — Desi Meme, Character & Animation Guide
@@ -95,7 +95,7 @@
 - simulation.ts
 - vite.config.ts
 - roughhouse/package.json
-- ref_node_assert
+- journey/anim.py
 - compilerOptions
 - PlayRoom • creator research and alternate hooks
 - drop.test.mjs
@@ -141,47 +141,63 @@
 - Shapes
 - I'll Start After Exams
 - DropWorld
-- server.ts
-- roughhouse/toys.ts
-- one-move/index.tsx
+- reel5/anim.py
+- reel4/anim.py
+- one-move.test.mjs
+- numpy
 - ToyBox
+- PrivateRoom.tsx
+- worker/room.ts
+- DrawingPad.tsx
+- occupants
+- react-dom
+- Building PlayRoom 04 · How typing travels
+- scripts
+- Building PlayRoom 03 · Laptop shut, game over?
+- Reel 05 · Even the host gets one word
+- From “Create private room” to final standings
+- scripts/roughhouse.mjs
+- Reel 03 · Laptop shut. Game over?
+- Building PlayRoom 05 · Even the host gets one word
+- Reel-04-scene.md
+- reel5/README.md
 
 ## God Nodes (most connected - your core abstractions)
-1. `PrivateRoom()` - 25 edges
-2. `Game()` - 22 edges
-3. `theme()` - 21 edges
-4. `Session` - 20 edges
-5. `App()` - 20 edges
-6. `GameDialog()` - 20 edges
-7. `controls()` - 19 edges
-8. `mountArena()` - 19 edges
-9. `Level()` - 19 edges
-10. `Run` - 18 edges
+1. `pos()` - 42 edges
+2. `pos()` - 34 edges
+3. `line()` - 30 edges
+4. `pos()` - 30 edges
+5. `PrivateRoom()` - 25 edges
+6. `box()` - 24 edges
+7. `line()` - 23 edges
+8. `poly()` - 22 edges
+9. `Game()` - 22 edges
+10. `theme()` - 21 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `09 · The last diamond` --references--> `pace()`  [INFERRED]
   reels/journey/Research-and-hooks.md → src/games/escape-your-past/boards.ts
+- `Evidence and continuity` --references--> `edit()`  [INFERRED]
+  reels/journey/Reel-04-build.md → src/PrivateRoom.tsx
+- `Evidence and continuity` --references--> `edit()`  [INFERRED]
+  reels/journey/reel4/Reel-04-build.md → src/PrivateRoom.tsx
 - `Feature-by-feature match trace` --references--> `beginWriting()`  [INFERRED]
   docs/private-room/README.md → worker/game/private-match.ts
 - `Feature-by-feature match trace` --references--> `finishGame()`  [INFERRED]
   docs/private-room/README.md → worker/game/private-match.ts
-- `Feature-by-feature match trace` --references--> `startGame()`  [INFERRED]
-  docs/private-room/README.md → worker/game/private-match.ts
-- `render()` --calls--> `launch()`  [EXTRACTED]
-  src/games/roughhouse/toys.ts → services/roughhouse/src/fairground.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (134 total, 12 thin omitted)
+## Communities (153 total, 15 thin omitted)
 
-### Community 0 - "PrivateRoom.tsx"
-Cohesion: 0.06
-Nodes (60): Follow one elimination, From “Create private room” to final standings, How the first player gets a lobby, What changes when someone leaves, What happens to a click during play, Who can see each piece of data?, cast, illustratedCast (+52 more)
+### Community 0 - "main.tsx"
+Cohesion: 0.13
+Nodes (19): buffers, playClip(), previewCharacter(), setSoundEnabled(), soundEnabled(), stopAudio(), unlockAudio(), caption() (+11 more)
 
 ### Community 1 - "private-match.ts"
-Cohesion: 0.08
-Nodes (49): Feature-by-feature match trace, LiveDrawing, maxCoordinates, maxStrokes, Sketch, Stroke, Tool, tools (+41 more)
+Cohesion: 0.14
+Nodes (29): Feature-by-feature match trace, ClueMode, Entry, Message, Phase, Player, Round, VoteResult (+21 more)
 
 ### Community 2 - "release-pr"
 Cohesion: 0.06
@@ -192,8 +208,8 @@ Cohesion: 0.07
 Nodes (28): 10. Recommended build order and acceptance checklist, 11. Final product direction, 1. Purpose and scope, 2. Indian meme inspiration library, 3. Original playable character roster, 4. Entertainment across the existing game loop, 5. Hinglish dialogue and caption bank, 6. Reaction stickers and animation plan (+20 more)
 
 ### Community 4 - "package.json"
-Cohesion: 0.05
-Nodes (46): dependencies, @fontsource/archivo-black@5.3.1, @fontsource-variable/nunito@5.3.1, lenis@1.3.30, phaser@3.90.0, react@18.3.1, react-dom@18.3.1, devDependencies (+38 more)
+Cohesion: 0.13
+Nodes (20): devDependencies, @colyseus/sdk@0.18.10, three@0.187.0, @types/react@18.3.28, @types/react-dom@18.3.7, @types/three@0.187.0, typescript@5.9.3, vite@6.4.6 (+12 more)
 
 ### Community 5 - "Fake Expert — Game Design & Development Guide"
 Cohesion: 0.07
@@ -356,8 +372,8 @@ Cohesion: 0.33
 Nodes (6): 9. The Floor Is Disappearing, Game idea and rules, MVP, Tech stack and implementation, Validate, Viral part
 
 ### Community 49 - "App"
-Cohesion: 0.20
-Nodes (16): read(), save(), silence(), sound(), App(), finish(), mark(), skip() (+8 more)
+Cohesion: 0.16
+Nodes (23): path(), read(), save(), silence(), sound(), App(), finish(), mark() (+15 more)
 
 ### Community 50 - "Viral Solo Web Games — Indie Development Guide"
 Cohesion: 0.40
@@ -380,8 +396,8 @@ Cohesion: 0.18
 Nodes (12): controls(), axis(), clear(), locked(), modal(), rejected(), send(), stick() (+4 more)
 
 ### Community 57 - "Round"
-Cohesion: 0.21
-Nodes (5): Round, add(), rail(), velocity(), play()
+Cohesion: 0.19
+Nodes (6): hitPoints(), Round, add(), rail(), velocity(), play()
 
 ### Community 58 - "Copy-ready captions"
 Cohesion: 0.25
@@ -392,8 +408,8 @@ Cohesion: 0.50
 Nodes (3): One Quick Game, PlayRoom • English reels, Study Group
 
 ### Community 61 - "one-move/paint.ts"
-Cohesion: 0.19
-Nodes (16): drawFace(), faces, box(), domino(), dot(), guide(), label(), paint() (+8 more)
+Cohesion: 0.20
+Nodes (15): drawFace(), faces, box(), domino(), dot(), guide(), label(), paint() (+7 more)
 
 ### Community 62 - "Perfect Cut"
 Cohesion: 0.33
@@ -405,7 +421,7 @@ Nodes (5): Coding style and tests, Commits and pull requests, Development comman
 
 ### Community 64 - "round.ts"
 Cohesion: 0.25
-Nodes (11): Arena(), direction(), aimAt(), comboWindow, HEIGHT, Hit, origin, Point (+3 more)
+Nodes (11): Arena(), direction(), aimAt(), comboWindow, HEIGHT, Hit, Piece, Point (+3 more)
 
 ### Community 65 - ".step"
 Cohesion: 0.16
@@ -416,23 +432,23 @@ Cohesion: 0.22
 Nodes (18): GameDialog(), theme(), challengePath(), seconds(), Instructions(), Pickups(), Icon(), shapes (+10 more)
 
 ### Community 67 - "search.tsx"
-Cohesion: 0.27
-Nodes (11): Game, GameIntro(), guides, home, image(), Page, PageHead(), pages (+3 more)
+Cohesion: 0.16
+Nodes (15): Instructions(), Game, GameIntro(), guides, home, image(), Page, PageHead() (+7 more)
 
 ### Community 68 - "One Move"
-Cohesion: 0.29
+Cohesion: 0.25
 Nodes (7): Boards, How to play, Implementation and checks, Levels and invitations, One Move, Scoring and challenges, The first shot
 
 ### Community 69 - "playground.ts"
-Cohesion: 0.12
-Nodes (20): @dimforge/rapier3d-compat, arena, Piece, pieces, prizes, seats, carousel, lift (+12 more)
+Cohesion: 0.14
+Nodes (18): @dimforge/rapier3d-compat, carousel, carryHeight, launch(), lift, Platform, platforms, slide (+10 more)
 
 ### Community 70 - "Hub.tsx"
 Cohesion: 0.46
 Nodes (6): Game, GameCard(), Hub(), Icon(), paths, Surprise()
 
 ### Community 72 - "Spar"
-Cohesion: 0.19
+Cohesion: 0.31
 Nodes (4): animate(), clamp(), Spar, follow()
 
 ### Community 73 - "input.ts"
@@ -448,12 +464,12 @@ Cohesion: 0.11
 Nodes (18): 01 · Who needs a server?, 02 · One code, two groups, 03 · Why Cloudflare?, 04 · How typing travels, 05 · Even the host gets one word, 06 · Whose clock counts?, 07 · Refresh without a reset, 08 · The ghost is a recording (+10 more)
 
 ### Community 76 - "integration/hub.test.mjs"
-Cohesion: 0.12
-Nodes (5): cache, config, endpoint, service, errors
+Cohesion: 0.13
+Nodes (6): playwright-core@1.65.2, playwright-core, cache, errors, fetch(), Hub
 
 ### Community 77 - "Pickers.tsx"
-Cohesion: 0.29
-Nodes (9): copyLink(), Faces(), Levels(), Portrait(), Sheet(), Skip(), copy(), open() (+1 more)
+Cohesion: 0.23
+Nodes (11): Board, boards, copyLink(), Faces(), Levels(), Portrait(), Sheet(), Skip() (+3 more)
 
 ### Community 78 - "Building PlayRoom from the inside"
 Cohesion: 0.40
@@ -465,15 +481,15 @@ Nodes (39): boards, BOOST, CLEAR, steer(), TARGET, tunnelAt(), WARP, Wind (+31 m
 
 ### Community 80 - "vite.config.ts"
 Cohesion: 0.15
-Nodes (10): Add a game, Check changes locally, Google Tag Manager, PlayRoom search guide, Publish and verify with Google, What the audit found, games, robots (+2 more)
+Nodes (10): Add a game, Check changes locally, Google Tag Manager, PlayRoom search guide, Publish and verify with Google, What the audit found, brand, textFont (+2 more)
 
 ### Community 81 - "roughhouse/package.json"
-Cohesion: 0.13
-Nodes (17): @types/node, devDependencies, @colyseus/sdk@0.18.10, @types/node@22.19.0, typescript@5.9.3, engines, node, @colyseus/sdk (+9 more)
+Cohesion: 0.08
+Nodes (28): @colyseus/core, @colyseus/ws-transport, @types/node, dependencies, @colyseus/core@0.18.30, @colyseus/ws-transport@0.18.5, @dimforge/rapier3d-compat@0.21.0, devDependencies (+20 more)
 
-### Community 82 - "ref_node_assert"
-Cohesion: 0.18
-Nodes (6): playwright-core, brand, textFont, titleFont, fetch(), Hub
+### Community 82 - "journey/anim.py"
+Cohesion: 0.10
+Nodes (85): actor(), arrow(), arrowflow(), backdrop(), badge(), blink(), books(), bounce() (+77 more)
 
 ### Community 83 - "compilerOptions"
 Cohesion: 0.17
@@ -508,8 +524,8 @@ Cohesion: 0.29
 Nodes (7): Animation · Acting without faces, Clip and pose list, Delivery and tests, Event timing examples, Hand placement and stretch, Motion ownership, World feedback
 
 ### Community 92 - "lab.tsx"
-Cohesion: 0.11
-Nodes (14): Drive, Duel, FightAction, FighterPose, GrabInput, PropPose, ToyAction, MouseMode (+6 more)
+Cohesion: 0.09
+Nodes (21): arena, Piece, pieces, prizes, seats, Drive, DropSnapshot, Duel (+13 more)
 
 ### Community 93 - "Character specification · One shape, ten players"
 Cohesion: 0.33
@@ -520,8 +536,8 @@ Cohesion: 0.25
 Nodes (8): Art and camera, Coordinates and kit, Current local course, Earlier competitive layout proposal, Environment · The Floating Drawing Room, Mechanisms, Performance and acceptance, Scale up by opening wings
 
 ### Community 96 - "roughhouse/scene.ts"
-Cohesion: 0.18
-Nodes (14): course(), Brush, floor(), mountArena(), aim(), draw(), render(), resize() (+6 more)
+Cohesion: 0.19
+Nodes (12): floor(), mountArena(), aim(), draw(), render(), resize(), paint(), player() (+4 more)
 
 ### Community 97 - "PlayRoom • series character and animation brief"
 Cohesion: 0.40
@@ -644,42 +660,106 @@ Cohesion: 0.50
 Nodes (4): 14 · The fifth game is open, Instagram caption, Text for silent viewers, Voiceover
 
 ### Community 127 - "Shapes"
-Cohesion: 0.39
-Nodes (11): arch(), attractions(), balloon(), crown(), goldenStar(), obstacle(), pit(), playground() (+3 more)
+Cohesion: 0.31
+Nodes (14): three, arch(), attractions(), balloon(), course(), crown(), goldenStar(), obstacle() (+6 more)
 
 ### Community 128 - "I'll Start After Exams"
 Cohesion: 0.67
 Nodes (3): Before reading, I'll Start After Exams, Reading order
 
-### Community 130 - "server.ts"
-Cohesion: 0.19
-Nodes (11): @colyseus/core, @colyseus/ws-transport, dependencies, @colyseus/core@0.18.30, @colyseus/ws-transport@0.18.5, @dimforge/rapier3d-compat@0.21.0, physicsReady, tickRate (+3 more)
+### Community 129 - "DropWorld"
+Cohesion: 0.13
+Nodes (3): DropWorld, Rides, DropRoom
 
-### Community 131 - "roughhouse/toys.ts"
-Cohesion: 0.27
-Nodes (7): three, carryHeight, launch(), DropSnapshot, Point, addToys(), render()
+### Community 130 - "reel5/anim.py"
+Cohesion: 0.09
+Nodes (69): arrow(), badge(), bell(), big_phone(), blink(), bounce(), box(), burst() (+61 more)
 
-### Community 132 - "one-move/index.tsx"
-Cohesion: 0.19
-Nodes (15): Board, boards, challenge(), hitPoints(), maxScore(), path(), Instructions(), open() (+7 more)
+### Community 131 - "reel4/anim.py"
+Cohesion: 0.11
+Nodes (74): arrow(), badge(), bell(), big_phone(), blink(), bounce(), box(), broadcast() (+66 more)
+
+### Community 132 - "one-move.test.mjs"
+Cohesion: 0.33
+Nodes (5): challenge(), maxScore(), loadProgress(), LIMIT, origin
+
+### Community 133 - "numpy"
+Cohesion: 0.07
+Nodes (26): add(), boing(), fade(), knock(), note(), sin(), swish(), tick() (+18 more)
+
+### Community 135 - "PrivateRoom.tsx"
+Cohesion: 0.20
+Nodes (21): View, character(), Expression, Picker(), Portrait(), randomCharacter(), PrivateRoom(), connect() (+13 more)
+
+### Community 136 - "worker/room.ts"
+Cohesion: 0.18
+Nodes (11): cast, illustratedCast, portraitFiles, uploadedCast, characterClips, Clip, clips, isClip() (+3 more)
+
+### Community 137 - "DrawingPad.tsx"
+Cohesion: 0.21
+Nodes (15): LiveDrawing, maxCoordinates, maxStrokes, Sketch, Stroke, Tool, tools, validStroke() (+7 more)
+
+### Community 138 - "occupants"
+Cohesion: 0.31
+Nodes (7): DrawingRelay, depart(), finishIfFinalTwo(), occupants(), Room, view(), PrivateRoom
+
+### Community 139 - "react-dom"
+Cohesion: 0.15
+Nodes (13): dependencies, @fontsource/archivo-black@5.3.1, @fontsource-variable/nunito@5.3.1, lenis@1.3.30, phaser@3.90.0, react@18.3.1, react-dom@18.3.1, @fontsource/archivo-black (+5 more)
+
+### Community 140 - "Building PlayRoom 04 · How typing travels"
+Cohesion: 0.13
+Nodes (13): Building PlayRoom 04 · How typing travels, Cut list, Evidence and continuity, Rebuild the video offline with the installed tools, Voice continuity, What to edit, Building PlayRoom 04 · How typing travels, Cut list (+5 more)
+
+### Community 141 - "scripts"
+Cohesion: 0.17
+Nodes (12): scripts, build, dev, predev, preview, roughhouse, roughhouse:build, roughhouse:test (+4 more)
+
+### Community 142 - "Building PlayRoom 03 · Laptop shut, game over?"
+Cohesion: 0.29
+Nodes (6): Building PlayRoom 03 · Laptop shut, game over?, Cut list, Evidence and continuity, Rebuild the video offline with the installed tools, Voice continuity, What to edit
+
+### Community 143 - "Reel 05 · Even the host gets one word"
+Cohesion: 0.29
+Nodes (6): Accuracy note, Caption, Purpose, Reel 05 · Even the host gets one word, Shots, Voice and timing
+
+### Community 144 - "From “Create private room” to final standings"
+Cohesion: 0.33
+Nodes (6): Follow one elimination, From “Create private room” to final standings, How the first player gets a lobby, What changes when someone leaves, What happens to a click during play, Who can see each piece of data?
+
+### Community 145 - "scripts/roughhouse.mjs"
+Cohesion: 0.33
+Nodes (3): config, endpoint, service
+
+### Community 146 - "Reel 03 · Laptop shut. Game over?"
+Cohesion: 0.40
+Nodes (4): Performance, Reel 03 · Laptop shut. Game over?, Vertical storyboard, What to take from the reference
+
+### Community 147 - "Building PlayRoom 05 · Even the host gets one word"
+Cohesion: 0.40
+Nodes (4): Building PlayRoom 05 · Even the host gets one word, Creative and technical notes, Output, Rebuild
+
+### Community 148 - "Reel-04-scene.md"
+Cohesion: 0.50
+Nodes (3): Reel 04 · How typing travels, Shots, Voice and edit
 
 ## Knowledge Gaps
-- **12 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **15 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Viral Solo Web Games — Indie Development Guide` connect `Viral Solo Web Games — Indie Development Guide` to `game_hub_architecture.md`, `2. Escape Your Past`, `3. The Game Is Lying`, `4. One Move`, `5. Perfect Cut`, `6. Something Has Changed`, `7. Escape the Algorithm`, `8. One Second`, `9. The Floor Is Disappearing`, `12. Viral and retention strategy`, `10. Shared system design`?**
-  _High betweenness centrality (0.068) - this node is a cross-community bridge._
-- **Are the 3 inferred relationships involving `App()` (e.g. with `finish()` and `retry()`) actually correct?**
-  _`App()` has 3 INFERRED edges - model-reasoned connections that need verification._
-- **Should `PrivateRoom.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.06234567901234568 - nodes in this community are weakly interconnected._
+  _High betweenness centrality (0.047) - this node is a cross-community bridge._
+- **Should `main.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.12561576354679804 - nodes in this community are weakly interconnected._
 - **Why does `Building PlayRoom from the inside` connect `Building PlayRoom from the inside` to `02 · One code, two groups`, `03 · Why Cloudflare?`, `04 · How typing travels`, `05 · Even the host gets one word`, `06 · Whose clock counts?`, `07 · Refresh without a reset`, `08 · The ghost is a recording`, `09 · The half-second freeze`, `10 · The maths behind a slice`, `11 · Where the aim line lies`, `12 · From a push to a phone`, `13 · The second script`, `14 · Design game five with me`, `Build-notes.md`?**
-  _High betweenness centrality (0.066) - this node is a cross-community bridge._
+  _High betweenness centrality (0.045) - this node is a cross-community bridge._
 - **Should `private-match.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.08176838810641628 - nodes in this community are weakly interconnected._
-- **Why does `I'll Start After Exams` connect `I'll Start After Exams` to `01 · After exams. Definitely.`, `02 · Who got the odd word?`, `03 · The host gets homework`, `04 · Works on my laptop`, `05 · The group project`, `06 · The group chat veto`, `07 · My past has hands`, `08 · The boss was my thumb`, `09 · The last diamond`, `10 · Pizza court`, `11 · The missing swipe`, `12 · Seven degrees`, `13 · Permission to skip`, `14 · The fifth game is open`, `Build-notes.md`?**
-  _High betweenness centrality (0.059) - this node is a cross-community bridge._
+  _Cohesion score 0.14453781512605043 - nodes in this community are weakly interconnected._
+- **Why does `controls()` connect `controls` to `roughhouse/scene.ts`, `lab.tsx`?**
+  _High betweenness centrality (0.036) - this node is a cross-community bridge._
 - **Should `release-pr` be split into smaller, more focused modules?**
   _Cohesion score 0.05668016194331984 - nodes in this community are weakly interconnected._
+- **Should `Fake Expert — Desi Meme, Character & Animation Guide` be split into smaller, more focused modules?**
+  _Cohesion score 0.06896551724137931 - nodes in this community are weakly interconnected._

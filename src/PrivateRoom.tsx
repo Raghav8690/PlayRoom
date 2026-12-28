@@ -24,7 +24,8 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
     const saved=lastRoom()
     return invite?'':saved
   })
-  const [briefHidden,setBriefHidden]=useState(false)
+  const [briefHidden,setBriefHidden]=useState(true)
+  const [briefHighlight,setBriefHighlight]=useState(false)
   const [joining,setJoining]=useState(mode==='join')
   const [code,setCode]=useState(()=>new URLSearchParams(location.search).get('room') || '')
   const [name,setName]=useState('')
@@ -50,6 +51,17 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
   useEffect(()=>{
     if(phase==='write')padRef.current?.scrollIntoView({block:'nearest'})
   },[phase])
+  // Reveal the private role/topic highlighted for 5 seconds whenever a new
+  // game/round topic arrives, then hide it again — the eye button ("Click
+  // to view") brings it back without the highlight.
+  const briefKey=board?`${board.game}:${board.step}:${board.role}:${board.topic}`:''
+  useEffect(()=>{
+    if(!briefKey) return
+    setBriefHidden(false)
+    setBriefHighlight(true)
+    const timer=setTimeout(()=>{setBriefHighlight(false);setBriefHidden(true)},5000)
+    return ()=>clearTimeout(timer)
+  },[briefKey])
   const currentTurn=useRef(-1)
   const admitted=useRef(false)
   const draft=useRef('')
@@ -189,6 +201,19 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
   const displayedClue=myTurn ? clue : board?.board.at(-1)?.entries.find(entry=>entry.id===writer?.id)?.text ?? ''
   const inGame=board && board.phase!=='lobby'
   const completed=board?.phase==='intermission' || board?.phase==='ended'
+  // Choosing a clip plays it for the whole room straight away — there is no
+  // separate "Play for room" step. In-game this panel sits opposite the
+  // leaderboard (see .room-workspace); in the lobby it stays inline.
+  const reactionPicker = !completed && board ? <>
+    <details className="reaction-picker"><summary>Room reactions</summary><div className="room-reactions">
+      <label>Sound clip<select aria-label="Sound clip" disabled={!connected} value={clip} onChange={e=>{
+        const next=e.target.value
+        if (isClip(next)) { setClip(next); send('reaction',{clip:next}) }
+      }}>{Object.entries(clips).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
+      <small>Choosing a clip plays it for the room.</small>
+    </div></details>
+    {reaction && <small role="status">{reaction}</small>}
+  </> : null
   return <div className={inGame?'room-workspace':'room-entry'}>
     {inGame && <aside className="room-ranks" aria-label="Session leaderboard">
       <h2>Leaderboard</h2><small>Session points</small><RoomLeaderboard room={board}/>
@@ -246,7 +271,7 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
         {completed?<div className="game-summary"><p>{board.result}</p>
           <div className="result-ranks"><h2>Session standings</h2><RoomLeaderboard room={board}/></div>
           {board.phase==='intermission' && (board.me===board.host?<div className="actions"><button disabled={!connected || board.players.length-board.departed.length<4} onClick={()=>send('continue')}>Continue · same settings</button><button disabled={!connected} className="alt" onClick={()=>send('finish')}>End session</button></div>:<p>The host can start the next game. Your points carry over.</p>)}
-        </div>:me?.active?<div className="private-brief">
+        </div>:me?.active?<div className={`private-brief${briefHighlight?' brief-highlight':''}`}>
             <div className="brief-heading"><small>Only you see this</small>
               <button type="button" className="brief-toggle" aria-label={briefHidden ? 'Show role and topic' : 'Hide role and topic'}
                 title={briefHidden ? 'Show role and topic' : 'Hide role and topic'} onClick={()=>setBriefHidden(hidden=>!hidden)}>
@@ -254,6 +279,7 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
                   <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>
                   {briefHidden && <path d="m3 3 18 18" strokeLinecap="round"/>}
                 </svg>
+                <span>{briefHidden ? 'Click to view' : 'Hide'}</span>
               </button></div>
             <dl>
               <div><dt>Your role</dt><dd className="role-tag" data-role={briefHidden ? undefined : board.role}>{briefHidden ? '••••••' : board.role}</dd></div>
@@ -292,15 +318,13 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
           {board.board.slice(0,-1).map(r=><div key={r.number}><h3>Writing round {r.number}</h3>{r.entries.map(e=><p key={e.id}>
             <b>{board.players.find(p=>p.id===e.id)?.name}</b> · {e.text || 'No clue'}</p>)}</div>)}</details>}</div>}
         <VoteBoard room={board}/>
-        {!completed && <details className="reaction-picker"><summary>Room reactions</summary><div className="room-reactions">
-          <label>Sound clip<select value={clip} onChange={e=>{if(isClip(e.target.value))setClip(e.target.value)}}>{Object.entries(clips).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
-          <button className="alt" disabled={!connected} onClick={()=>send('reaction',{clip})}>Play for room</button>
-        </div></details>}
-        {reaction && <small role="status">{reaction}</small>}
+        {!inGame && reactionPicker}
       </>}
       {!connected && <p role="status">Connection interrupted. Reconnecting…</p>}
     </>}
     {error && <p role="alert">{error}</p>}
     <button className="link" onClick={exit}>{room?'Leave room':'Return home'}</button>
-  </section></div>
+  </section>
+  {inGame && reactionPicker && <aside className="reaction-panel" aria-label="Room reactions">{reactionPicker}</aside>}
+  </div>
 }
