@@ -9,6 +9,7 @@ import { VoteBoard } from './VoteBoard'
 import { clips, isClip, type Clip } from '../shared/sounds'
 import { playClip, previewCharacter, stopAudio } from './audio'
 import { savedPlayers, tabPlayer, cachePlayer, forgetPlayer, type Identity } from './room-cache'
+import { PlayRoomLoader } from './loader/PlayRoomLoader'
 
 const storageKey='fake-expert-private-room'
 export function lastRoom() {
@@ -203,7 +204,7 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
       </form>
       {returning.length>0 && <details><summary>Rejoin a saved player</summary><p>Rejoining moves that seat to this tab.</p>
         {returning.map(p=><button className="alt" key={p.id || p.name} disabled={busy} onClick={()=>void enter(p)}>Rejoin as {p.name} · {p.score} points</button>)}</details>}
-    </>:!board?<h1>Connecting to room {room}…</h1>:<>
+    </>:!board?error?<h1>Connecting to room {room}…</h1>:<><PlayRoomLoader embedded messages={['Dealing secret topics…']}/><h1 className="sr-only">Connecting to room {room}…</h1></>:<>
       <div className="meta"><span>Room <strong>{room}</strong> · {present.length}/8 seats</span>
         {inGame && !completed && <GameDialog title="Leaderboard" trigger="Scores" triggerClass="alt scores-trigger"><small>Session points</small><RoomLeaderboard room={board}/></GameDialog>}
       </div>

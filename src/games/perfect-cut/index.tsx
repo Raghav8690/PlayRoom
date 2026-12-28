@@ -8,6 +8,8 @@ import {chime,read,record,records,save,silence} from './device.ts'
 import {colors} from './paint.ts'
 import {challenge,dailySeed,path,percentages,type Cut} from './rules.ts'
 import {deal,shapes} from './shapes.ts'
+import {dismissBootLoader} from '../../loader/PlayRoomLoader'
+import '@fontsource-variable/fredoka'
 import '@fontsource/archivo-black/latin.css'
 import '@fontsource-variable/nunito'
 import './game.css'
@@ -54,6 +56,7 @@ function Game() {
     document.addEventListener('visibilitychange',silence)
     return ()=>{document.removeEventListener('visibilitychange',silence); silence()}
   },[])
+  useEffect(()=>{dismissBootLoader()},[])
 
   function start(nextSeed:number,nextSingle:boolean) {
     history.replaceState(null,'',path(nextSeed,nextSingle))

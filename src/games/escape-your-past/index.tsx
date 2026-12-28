@@ -10,6 +10,8 @@ import {Instructions} from './guide.tsx'
 import {CLEAR, TARGET, theme} from './boards.ts'
 import {Icon} from './icons.tsx'
 import {Player} from './player.tsx'
+import {dismissBootLoader} from '../../loader/PlayRoomLoader'
+import '@fontsource-variable/fredoka'
 import '@fontsource/archivo-black/latin.css'
 import '@fontsource-variable/nunito'
 import './game.css'
@@ -99,7 +101,9 @@ function Game() {
   const pad = useRef<HTMLDivElement>(null), boost = useRef<HTMLButtonElement>(null)
   useEffect(()=>{
     s.refresh = update
-    return s.mount(board.current!,surface.current!,pad.current!,boost.current!)
+    const cleanup = s.mount(board.current!,surface.current!,pad.current!,boost.current!)
+    dismissBootLoader()
+    return cleanup
   },[s])
   const {mode,frame:f} = s
   const remaining = LOOP-f.age%LOOP
