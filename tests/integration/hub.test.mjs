@@ -557,6 +557,12 @@ test('a four-player room survives refresh and plays through a decisive vote via 
   assert(fake>=0)
   const topics = await Promise.all(players.map(p=>p.locator('.topic-tag').innerText()))
   assert.equal(topics.filter(t=>t===topics[fake]).length,1)
+  // The reactions panel sits opposite the leaderboard, and choosing a clip
+  // plays it for the room immediately — there is no separate play button.
+  assert.equal(await players[0].getByRole('button',{name:'Play for room'}).count(),0)
+  await players[0].locator('.reaction-panel summary').click()
+  await players[0].getByLabel('Sound clip').selectOption('buzzer')
+  await players[1].getByText(/played Buzzer/).waitFor()
   // The role/topic brief highlights once, auto-hides after 5s, and the
   // "Click to view" toggle brings it back.
   await players[0].waitForFunction(()=>document.querySelector('.role-tag')?.textContent.includes('••'))

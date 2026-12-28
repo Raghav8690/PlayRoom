@@ -201,6 +201,19 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
   const displayedClue=myTurn ? clue : board?.board.at(-1)?.entries.find(entry=>entry.id===writer?.id)?.text ?? ''
   const inGame=board && board.phase!=='lobby'
   const completed=board?.phase==='intermission' || board?.phase==='ended'
+  // Choosing a clip plays it for the whole room straight away — there is no
+  // separate "Play for room" step. In-game this panel sits opposite the
+  // leaderboard (see .room-workspace); in the lobby it stays inline.
+  const reactionPicker = !completed && board ? <>
+    <details className="reaction-picker"><summary>Room reactions</summary><div className="room-reactions">
+      <label>Sound clip<select aria-label="Sound clip" disabled={!connected} value={clip} onChange={e=>{
+        const next=e.target.value
+        if (isClip(next)) { setClip(next); send('reaction',{clip:next}) }
+      }}>{Object.entries(clips).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
+      <small>Choosing a clip plays it for the room.</small>
+    </div></details>
+    {reaction && <small role="status">{reaction}</small>}
+  </> : null
   return <div className={inGame?'room-workspace':'room-entry'}>
     {inGame && <aside className="room-ranks" aria-label="Session leaderboard">
       <h2>Leaderboard</h2><small>Session points</small><RoomLeaderboard room={board}/>
@@ -305,15 +318,13 @@ export function PrivateRoom({mode,en,onExit,initialAvatar}:{mode:'create'|'join'
           {board.board.slice(0,-1).map(r=><div key={r.number}><h3>Writing round {r.number}</h3>{r.entries.map(e=><p key={e.id}>
             <b>{board.players.find(p=>p.id===e.id)?.name}</b> · {e.text || 'No clue'}</p>)}</div>)}</details>}</div>}
         <VoteBoard room={board}/>
-        {!completed && <details className="reaction-picker"><summary>Room reactions</summary><div className="room-reactions">
-          <label>Sound clip<select value={clip} onChange={e=>{if(isClip(e.target.value))setClip(e.target.value)}}>{Object.entries(clips).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
-          <button className="alt" disabled={!connected} onClick={()=>send('reaction',{clip})}>Play for room</button>
-        </div></details>}
-        {reaction && <small role="status">{reaction}</small>}
+        {!inGame && reactionPicker}
       </>}
       {!connected && <p role="status">Connection interrupted. Reconnecting…</p>}
     </>}
     {error && <p role="alert">{error}</p>}
     <button className="link" onClick={exit}>{room?'Leave room':'Return home'}</button>
-  </section></div>
+  </section>
+  {inGame && reactionPicker && <aside className="reaction-panel" aria-label="Room reactions">{reactionPicker}</aside>}
+  </div>
 }
