@@ -1,4 +1,6 @@
 import {useEffect} from 'react'
+import {SiteFooter} from '../SiteFooter'
+import {SiteServices} from '../SiteServices'
 import {dismissBootLoader} from '../loader/PlayRoomLoader'
 import {CONTACT_WHATSAPP, FEEDBACK_WHATSAPP} from '../site-config'
 
@@ -115,6 +117,7 @@ export function InfoPage({path}:{path:string}) {
   return <>
     <style>{infoCss}</style>
     <main className="info-page"><Content/></main>
+    <SiteFooter/>
   </>
 }
 
@@ -122,5 +125,5 @@ export function InfoPage({path}:{path:string}) {
 // boot-splash dismissal once the page is interactive.
 export function InfoRoute({path}:{path:string}) {
   useEffect(()=>{dismissBootLoader()},[])
-  return <InfoPage path={path}/>
+  return <><InfoPage path={path}/><SiteServices/></>
 }

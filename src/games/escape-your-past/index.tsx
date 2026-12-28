@@ -1,6 +1,8 @@
 import {useEffect, useReducer, useRef, useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {GameDialog} from '../../GameDialog'
+import {SiteFooter} from '../../SiteFooter'
+import {SiteServices} from '../../SiteServices'
 import {compare, seconds} from './challenge.ts'
 import {Session} from './scene.ts'
 import {scoreImage, shareText} from './share.ts'
@@ -109,7 +111,7 @@ function Game() {
   const remaining = LOOP-f.age%LOOP
   const playing = mode==='playing', ready = mode==='ready'
   const arena = theme(f.level)
-  return <main className={mode} style={{'--accent':arena.accent} as React.CSSProperties}>
+  return <><main className={mode} style={{'--accent':arena.accent} as React.CSSProperties}>
     <header>
       <a href="/" aria-label="All games" title="All games"><Icon name="back"/></a>
       <div className="map" aria-live="polite">
@@ -169,7 +171,7 @@ function Game() {
       <Player session={s}/>
       <button className="shuffle-arena" aria-label="New arena" title="New arena" onClick={()=>s.retry(true)}><Icon name="shuffle"/><span>New arena</span></button>
     </footer>}
-  </main>
+  </main><SiteFooter/><SiteServices/></>
 }
 
 createRoot(document.getElementById('root')!).render(<Game/>)

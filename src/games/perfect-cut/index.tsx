@@ -2,6 +2,8 @@ import {Instructions} from './guide.tsx'
 import {useEffect,useMemo,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {GameDialog} from '../../GameDialog'
+import {SiteFooter} from '../../SiteFooter'
+import {SiteServices} from '../../SiteServices'
 import {Board} from './Board.tsx'
 import {Share} from './Share.tsx'
 import {chime,read,record,records,save,silence} from './device.ts'
@@ -161,6 +163,7 @@ function Game() {
         {otherDay && <button onClick={()=>start(dailySeed(),false)}>Today’s five</button>}
       </div>
     </main>
+    <SiteFooter/><SiteServices/>
   </>
 }
 createRoot(document.getElementById('root')!).render(<Game/>)

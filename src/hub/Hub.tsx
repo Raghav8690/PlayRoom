@@ -1,5 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {GameDialog} from '../GameDialog'
+import {SiteFooter} from '../SiteFooter'
+import {SiteServices} from '../SiteServices'
 import {games} from './catalogue'
 
 const paths = {
@@ -118,6 +120,8 @@ export function Hub() {
           <p>Yes. Open a game in your phone’s browser and play with touch controls. You can also use a computer. The games are free, with no installation or account required.</p>
         </details>
       </section>
+      <SiteFooter/>
+      <SiteServices/>
     </main>
   </>
 }
