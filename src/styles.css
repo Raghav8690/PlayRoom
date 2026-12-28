@@ -117,6 +117,8 @@ article p {margin:.5rem 0}
 .live-grid .current-clue {max-height:4.5em;overflow:auto;white-space:pre-wrap}
 .clue-history {margin-top:1rem}
 .private-brief {padding:.8rem 1rem;border:1.5px solid var(--ink);border-radius:8px;background:#f3edf8}
+.private-brief.brief-highlight {animation:brief-glow 5s ease-out 1 forwards}
+@keyframes brief-glow {0%{box-shadow:0 0 0 3px var(--lime),0 0 24px 7px rgba(90,200,160,.75);background:#fff3bf}55%{box-shadow:0 0 0 2px var(--lime),0 0 14px 4px rgba(90,200,160,.45);background:#fdf6d8}100%{box-shadow:none;background:#f3edf8}}
 .private-brief dl {display:flex;align-items:start;flex-wrap:wrap;gap:.6rem 1.2rem;margin:.5rem 0 0}
 .private-brief dl>div {min-width:0;max-width:100%}
 .private-brief dt {font:700 .75rem/1.5 ui-monospace,monospace}
@@ -277,7 +279,7 @@ body:has(.game-dialog[open]) {overflow:hidden}
 }
 
 .brief-heading {display:flex;align-items:center;justify-content:space-between;gap:.75rem}
-.brief-toggle {display:grid;place-items:center;min-width:44px;min-height:44px;padding:.4rem;background:var(--paper);box-shadow:none}
+.brief-toggle {display:inline-flex;align-items:center;gap:.5rem;min-width:44px;min-height:44px;padding:.4rem .8rem;background:var(--paper);box-shadow:none;font:inherit;font-weight:700}
 
 .writer-stage {
   margin:1rem 0 1.25rem; overflow:hidden; background:var(--paper);
