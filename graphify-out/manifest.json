@@ -1374,9 +1374,9 @@
     "semantic_hash": ""
   },
   "reels/journey/Scripts.md": {
-    "mtime": 1797567608.5394309,
-    "seen": 1797585879.148827,
-    "ast_hash": "f834c004a5d3e49eea6f79fdc4915521",
+    "mtime": 1798286749.8920045,
+    "seen": 1798286769.2548745,
+    "ast_hash": "2e8ca30e6b6488e15817a4b9ff9cd741",
     "semantic_hash": ""
   },
   "output/pdf/PlayRoom-After-Exams.pdf": {
@@ -1677,6 +1677,618 @@
     "mtime": 1797853274.0938206,
     "seen": 1797853357.7168312,
     "ast_hash": "732de5965e0cd39155ac6f863f85ccb3",
+    "semantic_hash": ""
+  },
+  "reels/journey/anim.py": {
+    "mtime": 1797911147.8104823,
+    "seen": 1798286769.2538269,
+    "ast_hash": "2e49c0f3d7c09e734dc123858b61120e",
+    "semantic_hash": ""
+  },
+  "reels/journey/dialogue.py": {
+    "mtime": 1797911147.8104148,
+    "seen": 1798286769.253835,
+    "ast_hash": "63d64896d321cbff4d732dfdb924b197",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/anim.py": {
+    "mtime": 1798008155.3861732,
+    "seen": 1798286769.2538397,
+    "ast_hash": "69d4ff4cdbfc39f157b351480edd1205",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/dialogue.py": {
+    "mtime": 1798007642.199337,
+    "seen": 1798286769.253844,
+    "ast_hash": "d01a48f7523c8457cf87eea2b6f41bef",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/render.py": {
+    "mtime": 1798007925.5036945,
+    "seen": 1798286769.253848,
+    "ast_hash": "c46fc06aee476641db777f1b7d197554",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/sound.py": {
+    "mtime": 1798007711.1791806,
+    "seen": 1798286769.2538521,
+    "ast_hash": "e8ae94dff7d46458dcda25ae77ea54b3",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/takes/00.json": {
+    "mtime": 1798007658.5801094,
+    "seen": 1798286769.2538564,
+    "ast_hash": "45e3bd1ce6f91b4a18226fae99adab85",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/takes/01.json": {
+    "mtime": 1798007660.0952964,
+    "seen": 1798286769.253861,
+    "ast_hash": "a5698f263e40be1bfa766946238a34ad",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/takes/02.json": {
+    "mtime": 1798007661.5960052,
+    "seen": 1798286769.2538655,
+    "ast_hash": "a6c677df05f1969a3d7d1903934f0a8e",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/takes/03.json": {
+    "mtime": 1798007662.96329,
+    "seen": 1798286769.25387,
+    "ast_hash": "04bba6d6fb6f0586e3cbd3e0fcdeb85f",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/takes/04.json": {
+    "mtime": 1798007664.707611,
+    "seen": 1798286769.2538745,
+    "ast_hash": "97e1d68d67b59cb550b411036b429167",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/takes/05.json": {
+    "mtime": 1798007666.853281,
+    "seen": 1798286769.2538788,
+    "ast_hash": "a3a54da7f2ccdc9cd08e528762de4aaf",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/takes/06.json": {
+    "mtime": 1798007668.9234016,
+    "seen": 1798286769.2538831,
+    "ast_hash": "81ee50d4a3e3cc02e1eeb188753e20ff",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/takes/07.json": {
+    "mtime": 1798007670.5114777,
+    "seen": 1798286769.2538874,
+    "ast_hash": "6eaf63cca55b65860b01c201961a82ef",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/takes/08.json": {
+    "mtime": 1798007672.3552685,
+    "seen": 1798286769.2538922,
+    "ast_hash": "bccbcbcd739202105e49e80ea1119024",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/takes/09.json": {
+    "mtime": 1798007674.5552635,
+    "seen": 1798286769.2538962,
+    "ast_hash": "98ece5593208fee0ed99c9d9332357c3",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/takes/10.json": {
+    "mtime": 1798007676.0191634,
+    "seen": 1798286769.2539003,
+    "ast_hash": "3061ba0c62bad3857705808bc8571da9",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/takes/11.json": {
+    "mtime": 1798007677.9586654,
+    "seen": 1798286769.2539043,
+    "ast_hash": "85a2b99d6403504ad9fdc5865782c244",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/takes/12.json": {
+    "mtime": 1798007680.2452507,
+    "seen": 1798286769.253909,
+    "ast_hash": "0d5b04b946e18185c8ece70bb29c4633",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/takes/13.json": {
+    "mtime": 1798007682.0963633,
+    "seen": 1798286769.2539134,
+    "ast_hash": "fee6c219848c44af94d92ac1a917ee0f",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/takes/14.json": {
+    "mtime": 1798007683.7972426,
+    "seen": 1798286769.2539175,
+    "ast_hash": "a17979300548441492e887d8b62a3420",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/times.json": {
+    "mtime": 1798007713.8651745,
+    "seen": 1798286769.2539217,
+    "ast_hash": "751726d8a88affb8b3597607ff901ccd",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/voice.py": {
+    "mtime": 1798007645.5433295,
+    "seen": 1798286769.2539268,
+    "ast_hash": "60285530f132b6e150ea237bb8a38424",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/anim.py": {
+    "mtime": 1798286710.7940218,
+    "seen": 1798286769.2539313,
+    "ast_hash": "ca2ff97535a42e182326ff24207fb7d9",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/dialogue.py": {
+    "mtime": 1798285272.6812487,
+    "seen": 1798286769.2539358,
+    "ast_hash": "6c637866369a093118883d4e93a6d33a",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/render.py": {
+    "mtime": 1798286047.223163,
+    "seen": 1798286769.2539399,
+    "ast_hash": "eea9c792eae9ca9e154741757494152c",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/sound.py": {
+    "mtime": 1798286710.793428,
+    "seen": 1798286769.2539454,
+    "ast_hash": "e4d5f8d63a8514b31751f4020d1ef1d7",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/takes/00.json": {
+    "mtime": 1798286666.379413,
+    "seen": 1798286769.2539496,
+    "ast_hash": "15c5c71636d490e35126051a95a51bb0",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/takes/01.json": {
+    "mtime": 1798286668.4841194,
+    "seen": 1798286769.2539544,
+    "ast_hash": "d02ff2e95626d74a4c456e69bcbe305f",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/takes/02.json": {
+    "mtime": 1798286670.6061144,
+    "seen": 1798286769.2539582,
+    "ast_hash": "ff27105a8fe677e27b83ef224acabf69",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/takes/03.json": {
+    "mtime": 1798286672.2371106,
+    "seen": 1798286769.2539625,
+    "ast_hash": "ac16df5e92d5873af14ca2015e76005f",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/takes/04.json": {
+    "mtime": 1798286673.5930605,
+    "seen": 1798286769.2539666,
+    "ast_hash": "86f4d987010d21c1089d48459bb9ec15",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/takes/05.json": {
+    "mtime": 1798286675.360581,
+    "seen": 1798286769.2539713,
+    "ast_hash": "49d780e733af66f44efb0180311aafe9",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/takes/06.json": {
+    "mtime": 1798286676.7951002,
+    "seen": 1798286769.2539756,
+    "ast_hash": "36d8cc87819de9f7632d36e7bc09c4a1",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/takes/07.json": {
+    "mtime": 1798286679.1286168,
+    "seen": 1798286769.2539802,
+    "ast_hash": "191e2554b613f27ae1ead46075cbe2c7",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/takes/08.json": {
+    "mtime": 1798286681.2170901,
+    "seen": 1798286769.253984,
+    "ast_hash": "bfed13afb06dfa0d93b0f6d8f0eac63e",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/takes/09.json": {
+    "mtime": 1798286683.1671007,
+    "seen": 1798286769.2539885,
+    "ast_hash": "170ae23aa806942945106d6c9121cb17",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/takes/10.json": {
+    "mtime": 1798286685.0780811,
+    "seen": 1798286769.2539928,
+    "ast_hash": "b4b93e6f33914a43d1e9ad4607ca22b5",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/takes/11.json": {
+    "mtime": 1798286687.380076,
+    "seen": 1798286769.2539968,
+    "ast_hash": "0bd685d587993c959bb8e314fb760768",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/takes/12.json": {
+    "mtime": 1798286689.0625513,
+    "seen": 1798286769.254001,
+    "ast_hash": "dc72ffa61bf08df8ade64f7e3ed44d23",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/times.json": {
+    "mtime": 1798286715.3810112,
+    "seen": 1798286769.2540052,
+    "ast_hash": "85169a2fdb1912d133bceebb7477f1d0",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/voice.py": {
+    "mtime": 1798285272.6813052,
+    "seen": 1798286769.2540095,
+    "ast_hash": "60285530f132b6e150ea237bb8a38424",
+    "semantic_hash": ""
+  },
+  "reels/journey/render.py": {
+    "mtime": 1797911147.810555,
+    "seen": 1798286769.254014,
+    "ast_hash": "6dcb84d5604daf9e3d9a3c0e26ffc6e8",
+    "semantic_hash": ""
+  },
+  "reels/journey/sound.py": {
+    "mtime": 1797911147.8102849,
+    "seen": 1798286769.2540185,
+    "ast_hash": "5f90f622608a4b982d837fc89df1390a",
+    "semantic_hash": ""
+  },
+  "reels/journey/voice.py": {
+    "mtime": 1797911147.8103576,
+    "seen": 1798286769.2540228,
+    "ast_hash": "8e8ffa05428ef12fc16dec71f59ce1ac",
+    "semantic_hash": ""
+  },
+  "reels/journey/04-typing-caption.txt": {
+    "mtime": 1798008107.3132823,
+    "seen": 1798286769.2548103,
+    "ast_hash": "28ee4ede38cb9fe64eef32646cdfdc8b",
+    "semantic_hash": ""
+  },
+  "reels/journey/05-private-word-caption.txt": {
+    "mtime": 1798285568.6686964,
+    "seen": 1798286769.2548158,
+    "ast_hash": "eeab727869e532fcaf479bad4da9e57b",
+    "semantic_hash": ""
+  },
+  "reels/journey/Reel-03-build.md": {
+    "mtime": 1797912168.3286407,
+    "seen": 1798286769.2548375,
+    "ast_hash": "c2807ccf47a8fffa211e374f0e1b3ebe",
+    "semantic_hash": ""
+  },
+  "reels/journey/Reel-03-scene.md": {
+    "mtime": 1797854892.196818,
+    "seen": 1798286769.2548425,
+    "ast_hash": "def88337c597371b5cd79674b4f84df1",
+    "semantic_hash": ""
+  },
+  "reels/journey/Reel-04-build.md": {
+    "mtime": 1798008107.3132823,
+    "seen": 1798286769.254847,
+    "ast_hash": "ca5cfbb79426cdee16c0932f5549ce9d",
+    "semantic_hash": ""
+  },
+  "reels/journey/Reel-04-scene.md": {
+    "mtime": 1798008099.060301,
+    "seen": 1798286769.254851,
+    "ast_hash": "62af0e4f34fc0b7f1bbb231c47a90fe4",
+    "semantic_hash": ""
+  },
+  "reels/journey/Reel-05-build.md": {
+    "mtime": 1798286749.8947706,
+    "seen": 1798286769.2548554,
+    "ast_hash": "95b23226065331e97f2a1aae5ffe25f7",
+    "semantic_hash": ""
+  },
+  "reels/journey/Reel-05-scene.md": {
+    "mtime": 1798286749.8933828,
+    "seen": 1798286769.2548597,
+    "ast_hash": "539769a58b81ef5040cd54498e987ed2",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/Archivo-OFL.txt": {
+    "mtime": 1797503288.0,
+    "seen": 1798286769.2548792,
+    "ast_hash": "e436803efa651b56174c705bedffe23d",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/Nunito-OFL.txt": {
+    "mtime": 1797503288.0,
+    "seen": 1798286769.2548835,
+    "ast_hash": "3f19ddf02ef2f4c8cd5b72a0b0b49b50",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/Reel-04-build.md": {
+    "mtime": 1798008113.2175295,
+    "seen": 1798286769.2548883,
+    "ast_hash": "ca5cfbb79426cdee16c0932f5549ce9d",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/Archivo-OFL.txt": {
+    "mtime": 1798285272.6817014,
+    "seen": 1798286769.254892,
+    "ast_hash": "e436803efa651b56174c705bedffe23d",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/Nunito-OFL.txt": {
+    "mtime": 1798285272.6817806,
+    "seen": 1798286769.2548964,
+    "ast_hash": "3f19ddf02ef2f4c8cd5b72a0b0b49b50",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/README.md": {
+    "mtime": 1798285589.0356486,
+    "seen": 1798286769.2549012,
+    "ast_hash": "e3f22946adb1780a10cdeb1ad850ef48",
+    "semantic_hash": ""
+  },
+  "reels/journey/03-laptop-cover.png": {
+    "mtime": 1797911147.8022072,
+    "seen": 1798286769.2553334,
+    "ast_hash": "8c61442bb1dfeea8cf96fa727d58c9d4",
+    "semantic_hash": ""
+  },
+  "reels/journey/04-typing-cover.png": {
+    "mtime": 1798008229.7533817,
+    "seen": 1798286769.2553382,
+    "ast_hash": "3fe603f769bfdff0c77c159071e8e287",
+    "semantic_hash": ""
+  },
+  "reels/journey/05-private-word-cover.png": {
+    "mtime": 1798286233.741325,
+    "seen": 1798286769.2553432,
+    "ast_hash": "32074a0720f6a7aec1c8f606b431c921",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/delivery/04-typing-cover.png": {
+    "mtime": 1798008161.28016,
+    "seen": 1798286769.2553644,
+    "ast_hash": "3fe603f769bfdff0c77c159071e8e287",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/playroom-logo.webp": {
+    "mtime": 1797503286.0,
+    "seen": 1798286769.2553682,
+    "ast_hash": "05a2f3fa3dfb21e5c5515e375645bb90",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/playroom-logo.webp": {
+    "mtime": 1798285272.6818795,
+    "seen": 1798286769.2553728,
+    "ast_hash": "05a2f3fa3dfb21e5c5515e375645bb90",
+    "semantic_hash": ""
+  },
+  "reels/journey/02.mp4": {
+    "mtime": 1797854260.4595368,
+    "seen": 1798286769.2555907,
+    "ast_hash": "cffd8d2f4e74f9ccae6cb8b67978a11e",
+    "semantic_hash": ""
+  },
+  "reels/journey/03-laptop-audio.wav": {
+    "mtime": 1797911147.8084364,
+    "seen": 1798286769.2555957,
+    "ast_hash": "0e78460f616b6262fb40eef28c33fa53",
+    "semantic_hash": ""
+  },
+  "reels/journey/03-laptop.mp4": {
+    "mtime": 1797911147.800713,
+    "seen": 1798286769.2556007,
+    "ast_hash": "0cdc4330e37f21674fb68c78f1c9f2fd",
+    "semantic_hash": ""
+  },
+  "reels/journey/04-typing-audio.wav": {
+    "mtime": 1798008113.234269,
+    "seen": 1798286769.2556052,
+    "ast_hash": "be1cf6119fbb1d7b95bf38f39ab86108",
+    "semantic_hash": ""
+  },
+  "reels/journey/04-typing.mp4": {
+    "mtime": 1798008229.7500048,
+    "seen": 1798286769.2556098,
+    "ast_hash": "8dffd9883608667fc6ec8bca951f3931",
+    "semantic_hash": ""
+  },
+  "reels/journey/05-private-word-audio.wav": {
+    "mtime": 1798286749.9149318,
+    "seen": 1798286769.2556148,
+    "ast_hash": "aa7d3b268fd8aa8123169301e8317aff",
+    "semantic_hash": ""
+  },
+  "reels/journey/05-private-word.mp4": {
+    "mtime": 1798286233.6701322,
+    "seen": 1798286769.255619,
+    "ast_hash": "3f77355eb15df5c7792b71c9cda35f40",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/audio.wav": {
+    "mtime": 1798007715.5501707,
+    "seen": 1798286769.2556243,
+    "ast_hash": "be1cf6119fbb1d7b95bf38f39ab86108",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/delivery/04-typing.mp4": {
+    "mtime": 1798008217.0040336,
+    "seen": 1798286769.2556288,
+    "ast_hash": "8dffd9883608667fc6ec8bca951f3931",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/takes/00.wav": {
+    "mtime": 1798007658.5803125,
+    "seen": 1798286769.2556334,
+    "ast_hash": "bfc55a98856a36516805f054893ed2ca",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/takes/01.wav": {
+    "mtime": 1798007660.0961053,
+    "seen": 1798286769.2556376,
+    "ast_hash": "0a289bcb9e2a1b92f9680e283f645f3d",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/takes/02.wav": {
+    "mtime": 1798007661.5961826,
+    "seen": 1798286769.2556422,
+    "ast_hash": "23a1b92ba5f34d87cb5a20a4454af237",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/takes/03.wav": {
+    "mtime": 1798007662.9639516,
+    "seen": 1798286769.255647,
+    "ast_hash": "c4e035b6d97afe7cfc95b7c1671e4968",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/takes/04.wav": {
+    "mtime": 1798007664.7078145,
+    "seen": 1798286769.2556512,
+    "ast_hash": "176641767044eb4d501aa4e86b94f82d",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/takes/05.wav": {
+    "mtime": 1798007666.8541014,
+    "seen": 1798286769.2556558,
+    "ast_hash": "86004b16202c38348612beee0f4a3896",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/takes/06.wav": {
+    "mtime": 1798007668.9236324,
+    "seen": 1798286769.2556605,
+    "ast_hash": "b8e05842f2f7cba130dd0c004850a91e",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/takes/07.wav": {
+    "mtime": 1798007670.511687,
+    "seen": 1798286769.2556648,
+    "ast_hash": "31e04943205ca3b7df785aca21eb8c22",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/takes/08.wav": {
+    "mtime": 1798007672.3560972,
+    "seen": 1798286769.2556696,
+    "ast_hash": "f38a5e6ed21abbe18e250d185077ce65",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/takes/09.wav": {
+    "mtime": 1798007674.556081,
+    "seen": 1798286769.2556741,
+    "ast_hash": "b7c27767be09862e4fe779e81e2c019c",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/takes/10.wav": {
+    "mtime": 1798007676.0212603,
+    "seen": 1798286769.255679,
+    "ast_hash": "8c4c5fdf8c9bf1eea9f49e15e05fb21d",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/takes/11.wav": {
+    "mtime": 1798007677.9588866,
+    "seen": 1798286769.2556834,
+    "ast_hash": "90d85b21d3f6fbbf46f5b865ade9da15",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/takes/12.wav": {
+    "mtime": 1798007680.2462597,
+    "seen": 1798286769.2556884,
+    "ast_hash": "cd9ac5e062190cceca04bbaea6a907a4",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/takes/13.wav": {
+    "mtime": 1798007682.0965638,
+    "seen": 1798286769.2556927,
+    "ast_hash": "2d479181261b5c0f3958474aaa7f8643",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel4/takes/14.wav": {
+    "mtime": 1798007683.7980528,
+    "seen": 1798286769.2556973,
+    "ast_hash": "c01c88758918bdf8319ff817c61624b4",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/takes/00.wav": {
+    "mtime": 1798286666.3796284,
+    "seen": 1798286769.2557013,
+    "ast_hash": "3b99a350d73c97b59b4ef5275af37856",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/takes/01.wav": {
+    "mtime": 1798286668.4846463,
+    "seen": 1798286769.2557054,
+    "ast_hash": "bb47aae2a6f20bb164cb598342686b49",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/takes/02.wav": {
+    "mtime": 1798286670.6064723,
+    "seen": 1798286769.2557094,
+    "ast_hash": "520882d8729539d0f6610fbf1dfaf080",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/takes/03.wav": {
+    "mtime": 1798286672.2375705,
+    "seen": 1798286769.255714,
+    "ast_hash": "03d44775f38027f3ea898a1f2160771e",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/takes/04.wav": {
+    "mtime": 1798286673.5931075,
+    "seen": 1798286769.2557182,
+    "ast_hash": "20e77e801bce8fe050e6f91c21bbd603",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/takes/05.wav": {
+    "mtime": 1798286675.3607793,
+    "seen": 1798286769.2557225,
+    "ast_hash": "4c4365f1718953251951844953be18f8",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/takes/06.wav": {
+    "mtime": 1798286676.7954757,
+    "seen": 1798286769.2557263,
+    "ast_hash": "e0555e45007772e646d5fe9f03ca3669",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/takes/07.wav": {
+    "mtime": 1798286679.128855,
+    "seen": 1798286769.2557306,
+    "ast_hash": "7b6c05d2f0796ebd60451282c59b68e6",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/takes/08.wav": {
+    "mtime": 1798286681.2174106,
+    "seen": 1798286769.2557352,
+    "ast_hash": "58a6317464d9f076b1c4b880daa1afd0",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/takes/09.wav": {
+    "mtime": 1798286683.1673272,
+    "seen": 1798286769.2557397,
+    "ast_hash": "9fed15873fdbd136851b354dad6ec6e9",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/takes/10.wav": {
+    "mtime": 1798286685.0787184,
+    "seen": 1798286769.2557435,
+    "ast_hash": "5aa2c2fa81ee253d32f0314d8dde7216",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/takes/11.wav": {
+    "mtime": 1798286687.3807812,
+    "seen": 1798286769.2557478,
+    "ast_hash": "b526e94e0a877e7be5354aaf4b1384b5",
+    "semantic_hash": ""
+  },
+  "reels/journey/reel5/takes/12.wav": {
+    "mtime": 1798286689.062794,
+    "seen": 1798286769.255752,
+    "ast_hash": "0622894af6b8cb42b86033dd728a93f8",
     "semantic_hash": ""
   },
   "package-lock.json": {
