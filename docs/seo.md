@@ -34,6 +34,19 @@ The [shared Vite build](../vite.config.ts) inserts `GTM-NJ894ZQ5` once at the st
 
 The same container runs on local, development and production pages. To measure only production traffic, restrict the relevant triggers to the hostname `playroom.gamingworld.workers.dev`. Keep room codes, player names and private game data out of analytics. After deployment, use [Tag Manager Preview](https://support.google.com/tagmanager/answer/6107056?hl=en) to check which tags fire on the homepage and game links.
 
+## Advertising and consent
+
+The Privacy Policy, Terms & Conditions, About Us and Contact Us pages are prerendered at `/privacy-policy/`, `/terms/`, `/about/` and `/contact/`, and every page links to them in the site footer with a **Cookie settings** button that reopens the consent choices. The sitemap stays scoped to the home page and games; legal pages are discovered through those footer links.
+
+Consent Mode v2 defaults are emitted inline in `<head>` before Google Tag Manager (see `vite.config.ts`) and deny `ad_storage`, `analytics_storage`, `ad_user_data` and `ad_personalization` unless a stored choice grants them. The banner (`src/ConsentBanner.tsx`) offers Accept all, Reject non-essential and per-category choices, stores the choice in local storage, and pushes `consent update` signals through `gtag`. Configure consent conditions on the tags inside GTM so they respect these signals.
+
+No advertising script loads yet. After Google AdSense approves an account for this site:
+
+1. Set `ADSENSE_CLIENT_ID` in `../src/site-config.ts` to the issued `ca-pub-…` publisher ID. `src/ads.ts` then loads `adsbygoogle.js` once per page (auto ads; no manual units are placed inside games).
+2. Create a Funding Choices consent message for EEA/UK visitors in the AdSense console and paste its script URL into `FUNDING_CHOICES_SRC` in the same file. Funding Choices is Google's certified CMP for personalised ads in those regions; the built-in banner remains the fallback elsewhere.
+3. Add `public/ads.txt` declaring the seller, for example `google.com, pub-0000000000000000, DIRECT, f96ac5dc8eb58863f5` with the real publisher ID.
+4. Deploy, confirm each page shows the footer legal links and that the cookie banner appears only before a choice is stored, then submit the site in AdSense for review.
+
 ## Check changes locally
 
 Run `npm run build` followed by `npm run seo:check`. The optional command runs the installed [Claude SEO plugin](https://github.com/AgriciDaniel/claude-seo) on the built HTML without sending data to a keyword provider. It reports findings and fails for high or critical issues. The local command omits HTTP response checks. Use `npm run test:integration` after the build to test actual HTTP responses, the sitemap, social images and navigation with JavaScript disabled.
