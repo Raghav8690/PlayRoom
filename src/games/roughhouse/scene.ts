@@ -6,7 +6,7 @@ import {attractions, course, goldenStar, playground} from './playground'
 import {addToys} from './toys'
 import {carousel} from '../../../services/roughhouse/src/fairground'
 import {controls, type Input} from './controls'
-import {arena, pieces, prizes, seats} from '../../../services/roughhouse/src/course'
+import {arena, pieces, prizes, roomSeats, seats} from '../../../services/roughhouse/src/course'
 
 const tau = Math.PI * 2
 type Brush = CanvasRenderingContext2D
@@ -336,12 +336,18 @@ export function mountArena(host: HTMLElement, input: Input) {
   scene.add(new T.HemisphereLight(0xfffaf4,0xd6c1f5,1.48),sunlight,rim)
   const mat=new T.Mesh(new RoundedBoxGeometry(arena.width,.5,arena.depth,3,.22),new T.MeshPhongMaterial({color:0xff764b}))
   mat.position.y=-.255
-  const pair=seats.map(({colour,x},i)=>{
+  const pair: ReturnType<typeof player>[] = []
+  function avatarAt(i: number) {
+    if (pair[i]) return pair[i]
+    const {colour,x,z}=roomSeats[i]
     const avatar=player(colour,i)
     avatar.figure.position.x=x
+    avatar.figure.position.z=z
     scene.add(avatar.figure)
-    return avatar
-  })
+    return pair[i]=avatar
+  }
+  avatarAt(0)
+  avatarAt(1)
   let {figure,pose,badge}=pair[0]
   const top=floor()
   const toys=playground()
@@ -405,14 +411,20 @@ export function mountArena(host: HTMLElement, input: Input) {
   function aim() {
     const {pitch, yaw, radius}=orbit
     const feet=figure.position.y
-    const home=seats[current?.seat ?? 0].x
+    const home=roomSeats[current?.seat ?? 0].x
     const follow=T.MathUtils.smoothstep(Math.hypot(displayed.x-home,displayed.z),0,2.5)
     focus.set(displayed.x-home*(1-follow),1.35+feet*.92,displayed.z)
     if (current?.duel) {
-      const rival=pair[1-current.seat].figure.position
-      const blend=.5*(1-T.MathUtils.smoothstep(displayed.distanceTo(rival),3,7))
-      focus.set(displayed.x,feet+1.12,displayed.z).lerp(rival,blend)
-      focus.y+=1.12*blend
+      const watching = !current.duel.fighters[current.seat].active
+      const rivalSeat = watching ? current.duel.fighters.findIndex(fighter=>fighter.active)
+        : current.duel.opponent ?? -1
+      focus.set(displayed.x,Math.max(0,feet)+1.12,displayed.z)
+      if (rivalSeat >= 0) {
+        const rival=pair[rivalSeat].figure.position
+        const blend=watching ? 1 : .5*(1-T.MathUtils.smoothstep(displayed.distanceTo(rival),3,7))
+        focus.lerp(rival,blend)
+        focus.y+=1.12*blend
+      }
     }
     const horizontal=Math.cos(pitch)*radius
     const dx=Math.sin(yaw), dz=Math.cos(yaw)
@@ -467,6 +479,7 @@ export function mountArena(host: HTMLElement, input: Input) {
       props.render(current,t,displayed,orbit.yaw,orbit.pitch)
       if (current.duel) {
         for (const [i,b] of current.duel.fighters.entries()) {
+          if (!b.active) continue
           const a=previous?.duel?.fighters[i] ?? b
           pair[i].fight(a,b,t,now,reduced.matches)
           pair[i].badge.visible=orbit.pitch<1 && (i===current.seat || !current.duel.close || current.duel.grip>0)
@@ -488,8 +501,8 @@ export function mountArena(host: HTMLElement, input: Input) {
       }
     }
     secondShadow.visible=false
-    if (current?.duel) {
-      const other=pair[1-current.seat].figure.position
+    if (current?.duel?.opponent !== undefined) {
+      const other=pair[current.duel.opponent].figure.position
       secondShadow.visible=other.y>=-.05 && Math.abs(other.z)<arena.depth/2
       secondShadow.position.set(other.x,.008,other.z)
       secondShadow.material.opacity=Math.max(0,.86-Math.max(other.y,0)*.18)
@@ -508,14 +521,24 @@ export function mountArena(host: HTMLElement, input: Input) {
     controller,
     update(next:DropSnapshot) {
       if (current && next.tick<=current.tick) return
+      for (const [i, fighter] of (next.duel?.fighters ?? []).entries()) {
+        if (fighter.active || i===next.seat) avatarAt(i)
+        if (pair[i]) pair[i].figure.visible=fighter.active
+      }
+      if (!next.duel) {
+        pair[0].figure.visible=pair[1].figure.visible=true
+        pair.slice(2).forEach(avatar=>{avatar.figure.visible=false})
+      }
       if (next.seat!==current?.seat || (!!current?.duel!==!!next.duel)) {
         pair[next.seat].pose(0,false,false)
-        const parked=pair[1-next.seat]
-        parked.figure.position.set(seats[1-next.seat].x,0,0)
-        parked.figure.rotation.y=0
-        parked.figure.scale.setScalar(1)
-        parked.badge.position.y=1.8
-        parked.pose(0,false,false)
+        if (!next.duel) {
+          const parked=pair[1-next.seat]
+          parked.figure.position.set(seats[1-next.seat].x,0,0)
+          parked.figure.rotation.y=0
+          parked.figure.scale.setScalar(1)
+          parked.badge.position.y=1.8
+          parked.pose(0,false,false)
+        }
         ;({figure,pose,badge}=pair[next.seat])
       }
       if (!next.duel && current?.settled && next.settled && next.drop===current.drop && next.height===current.height &&
@@ -536,6 +559,7 @@ export function mountArena(host: HTMLElement, input: Input) {
       const prior=current && next.drop===current.drop && next.tick===current.tick+2 ? current : next
       if (current?.duel && previous?.duel) {
         for (const [i,f] of current.duel.fighters.entries()) {
+          if (!f.active || !pair[i]) continue
           const p=previous.duel.fighters[i]
           pair[i].advance(Math.hypot(f.x-p.x,f.z-p.z))
         }

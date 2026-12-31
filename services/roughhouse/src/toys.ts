@@ -47,6 +47,13 @@ export class ToyBox {
     this.bodies.forEach((_,i)=>this.home(i))
   }
 
+  release(player:RAPIER.RigidBody, tick:number) {
+    const id = this.heldBy(player)
+    if (id === null) return
+    this.hands.delete(player)
+    this.returns[id] = tick + 90
+  }
+
   get nearby() { return this.near(this.player) }
   near(player:RAPIER.RigidBody) {
     if (this.heldBy(player)!==null) return null

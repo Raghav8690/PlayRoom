@@ -1,5 +1,5 @@
 import RAPIER from '@dimforge/rapier3d-compat'
-import {arena, pieces, prizes, seats} from './course.js'
+import {arena, pieces, prizes, roomSeats, seats} from './course.js'
 import {carousel} from './fairground.js'
 import type {GrabInput} from '../../../shared/roughhouse/drop.js'
 import {Spar} from './spar.js'
@@ -18,6 +18,8 @@ export class DropWorld {
   private world = new RAPIER.World({x: 0, y: -18, z: 0})
   private body: RAPIER.RigidBody
   private partner: RAPIER.RigidBody
+  private fighters: RAPIER.RigidBody[]
+  private activeSeats = new Set([0, 1])
   spar?: Spar
   bot = -1
   seat: 0 | 1 = 0
@@ -53,6 +55,16 @@ export class DropWorld {
     this.partner = this.world.createRigidBody(RAPIER.RigidBodyDesc.fixed()
       .lockRotations().setTranslation(seats[1].x,halfHeight+radius,0))
     this.world.createCollider(shape.capsule(halfHeight,radius).setMass(32).setFriction(0),this.partner)
+    this.fighters = [this.body, this.partner]
+    if (!this.resetSparOnFall) {
+      for (const seat of roomSeats.slice(2)) {
+        const body = this.world.createRigidBody(RAPIER.RigidBodyDesc.dynamic()
+          .setTranslation(seat.x, start.y, seat.z).lockRotations())
+        this.world.createCollider(shape.capsule(halfHeight,radius).setMass(32).setFriction(0),body)
+        body.setEnabled(false)
+        this.fighters.push(body)
+      }
+    }
     this.rides = new Rides(this.world)
     this.props = new ToyBox(this.world, this.body)
   }
@@ -61,7 +73,12 @@ export class DropWorld {
   get height() { return this.position.y }
 
   get fallenFighters() {
-    return this.spar?.fighters.map(fighter => fighter.body.translation().y < -3) ?? []
+    return this.spar?.fighters.map(fighter => fighter.body.isEnabled() && fighter.body.translation().y < -3) ?? []
+  }
+
+  setRoomFighters(seats: number[]) {
+    this.activeSeats = new Set(seats)
+    if (this.spar) this.reset()
   }
 
   drive(x: number, z: number, jump: boolean) {
@@ -73,10 +90,11 @@ export class DropWorld {
     if (jump && this.settled) this.jump = true
   }
 
-  grab(seat:0|1, input:GrabInput) {
+  grab(seat:number, input:GrabInput) {
     if ((input?.intent!=='grip' && input?.intent!=='throw') ||
         !Number.isFinite(input.yaw) || !Number.isFinite(input.pitch)) return
     const fighter=this.spar?.fighters[seat]
+    if (fighter && !fighter.body.isEnabled()) return
     if (fighter?.motion==='held' || fighter?.motion==='escape' ||
         fighter?.motion==='roll' || fighter?.motion==='thrown') return
     if (fighter?.motion==='carry') {
@@ -99,21 +117,27 @@ export class DropWorld {
   setSpar(enabled:boolean) {
     if (!this.landed || enabled===!!this.spar) return
     this.partner.setBodyType(enabled ? RAPIER.RigidBodyType.Dynamic : RAPIER.RigidBodyType.Fixed,true)
-    this.spar=enabled ? new Spar(this.world,[this.body,this.partner],this.props) : undefined
+    this.spar=enabled ? new Spar(this.world,this.fighters,this.props) : undefined
     this.reset(0)
   }
 
   reset(seat: 0 | 1 = this.seat) {
-    if (!this.landed) return
+    if (!this.landed && (this.resetSparOnFall || !this.spar)) return
     if (this.spar) {
       seat=0
-      this.spar=new Spar(this.world,[this.body,this.partner],this.props)
-      this.partner.setLinvel({x:0,y:0,z:0},true)
+      this.spar=new Spar(this.world,this.fighters,this.props)
+      this.fighters.forEach((body,i)=>{
+        const spawn = roomSeats[i]
+        body.setEnabled(this.activeSeats.has(i))
+        body.setTranslation({x:spawn.x,y:start.y,z:spawn.z},true)
+        body.setLinvel({x:0,y:0,z:0},true)
+      })
+    } else {
+      this.partner.setTranslation({x:seats[1-seat].x,y:halfHeight+radius,z:0},true)
+      this.body.setTranslation({...start,x:seats[seat].x}, true)
+      this.body.setLinvel({x:0, y:0, z:0}, true)
     }
     this.seat=seat
-    this.partner.setTranslation({x:seats[1-seat].x,y:this.spar ? start.y : halfHeight+radius,z:0},true)
-    this.body.setTranslation({...start,x:seats[seat].x}, true)
-    this.body.setLinvel({x: 0, y: 0, z: 0}, true)
     this.landed = this.settled = this.jump = false
     this.expiry = this.stars = 0
     this.rides.riding = null
@@ -146,6 +170,7 @@ export class DropWorld {
     if (this.spar) {
       let balloon=false
       for (const f of this.spar.fighters) {
+        if (!f.body.isEnabled()) continue
         f.grounded=this.rides.support(this.world,f.body)
         f.riding=this.rides.riding
         if (f.riding==='balloon') balloon=true
@@ -153,7 +178,8 @@ export class DropWorld {
       }
       this.spar.land()
       if (balloon) this.rides.riding='balloon'
-      this.settled=this.spar.fighters[0].grounded
+      this.settled=this.resetSparOnFall ? this.spar.fighters[0].grounded
+        : this.spar.fighters.every(f => !f.body.isEnabled() || f.grounded)
       if (this.resetSparOnFall && this.fallenFighters.some(Boolean)) this.reset()
       return
     }

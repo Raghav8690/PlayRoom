@@ -75,6 +75,10 @@ function Lab() {
   const result = lobby?.phase === 'result' ? lobby.result : null
   const privateRoom = destination.current.kind !== 'practice'
   const me=duel?.fighters[sample!.seat]
+  const eliminated = lobby?.phase === 'playing' && me?.active === false
+  const solo = lobby?.occupied.length === 1
+  const scoreSeats = lobby ? [...lobby.occupied, ...(solo ? [lobby.occupied[0] === 0 ? 1 : 0] : [])] : []
+  const playerName = (seat:number) => solo && !lobby?.occupied.includes(seat) ? 'Bot' : 'P'+(seat+1)
   const lifted=me?.motion==='held' || me?.motion==='escape'
   const lifting=me?.motion==='carry'
   const busy=!!me && !lifted && !lifting && (!me.grounded || me.cooldown>0 || me.motion==='hit')
@@ -136,7 +140,7 @@ function Lab() {
       room.reconnection.minUptime = 0
       room.onMessage<DropSnapshot>('snapshot', next => {
         if (!active) return
-        const playing = next.lobby?.phase === 'playing'
+        const playing = next.lobby?.phase === 'playing' && next.duel?.fighters[next.seat]?.active !== false
         if (wasPlaying && !playing) arena.controller.clear()
         wasPlaying = playing
         arena.update(next)
@@ -183,11 +187,12 @@ function Lab() {
     <header>
       <div className="brand"><img src={pad} alt="PlayRoom"/><h1>Roughhouse</h1></div>
       {duel && !waiting && <div className="fight-state">
-        <strong>You · P{sample!.seat+1} <small>vs {duel.bot?'Bot':'P'+(alternate+1)}</small></strong>
+        <strong>You · P{sample!.seat+1} <small>{duel.bot?'vs Bot':lobby
+          ? `${duel.fighters.filter(f=>f.active).length} left` : 'vs P'+(alternate+1)}</small></strong>
         {duel.grip>0 ? <>
           <span>{lifted ? (duel.secure?'Get ready to escape':'Wiggle, jump or push!') : (duel.secure?'Run & throw!':'Grip fading!')}</span>
           <meter aria-label="Grip" min={0} max={1} value={duel.grip}/>
-        </> : <span>{me?.motion==='roll'?'Rolling…':me?.motion==='hit'?'Staggered':busy?'Recovering':duel.close?'In reach':'Get closer'}</span>}
+        </> : <span>{eliminated?'Eliminated · Watching':me?.motion==='roll'?'Rolling…':me?.motion==='hit'?'Staggered':busy?'Recovering':duel.close?'In reach':'Get closer'}</span>}
       </div>}
       {!duel && <div className={'goal'+(complete ? ' won' : '')} role="status">
         <span aria-hidden="true">★</span>{complete ? 'All stars!' : <>{count} / {prizes.length}</>}
@@ -195,7 +200,7 @@ function Lab() {
       <div className="actions">
         {privateRoom ? <button className="mode" onClick={()=>switchRoom({kind:'practice'})}>Leave room</button>
         : <GameDialog title="Private sparring" triggerClass="mode" trigger="Private room" onOpen={()=>control.current?.clear()}>
-          <p>Create a room for two players, or join with a friend's code.</p>
+          <p>Create a room for up to eight players, or join with a friend's code. You can also play solo against a bot.</p>
           <div className="room-actions">
             <button type="button" onClick={e=>{
               e.currentTarget.closest('dialog')?.close()
@@ -231,10 +236,10 @@ function Lab() {
           P{alternate+1}
         </button>}
         <span className="status" role="status"><i className={online ? 'online' : ''}/>{status}
-          {online && <span className="count">{sample?.observers}/2</span>}
+          {online && <span className="count">{sample?.observers}/{lobby?.capacity ?? 2}</span>}
         </span>
         <GameDialog title="How to play" triggerClass="help" trigger="How to play" onOpen={()=>control.current?.clear()}>
-          <p>Choose <b>Private room</b> and send the invite link or room code to another player on this playtest server. Both players select <b>Ready</b>. Move and attack when the countdown ends. Knock your rival off the arena to earn a star. If both fall together, nobody scores. First to three stars wins. Both players can start the next round or rematch from the result screen.</p>
+          <p>Choose <b>Private room</b> and invite up to seven friends on this playtest server. Everyone selects <b>Ready</b>, or you can ready up alone to face a bot. Move and attack when the countdown ends. The last fighter on the arena earns a star. If the last fighters fall together, nobody scores. First to three stars wins. Everyone can choose the next round or a rematch from the result screen.</p>
           <p><b>Spar</b> against a bot or open a second tab to fight a friend. Each tab gets its own fighter. Switching modes restarts both players.</p>
           <ol>
             <li>Run towards your opponent. When you see <b>In reach</b>, press <b>Q</b> or tap <b>Push</b> to shove. A running start adds force. A missed push needs time to recover.</li>
@@ -261,7 +266,7 @@ function Lab() {
     </header>
     {lobby && waiting && result === null && online && <section className="problem room-lobby" aria-label="Private room lobby">
       <h2>Private sparring</h2>
-      {lobby.round > 1 && <p>Round {lobby.round} · P1 {lobby.score[0]}–{lobby.score[1]} P2</p>}
+      {lobby.round > 1 && <p>Round {lobby.round}</p>}
       <p>Room code <b>{lobby.code}</b></p>
       <input aria-label="Invite link" readOnly value={inviteURL(lobby.code)} onFocus={e=>e.currentTarget.select()}/>
       <div className="room-actions">
@@ -279,22 +284,26 @@ function Lab() {
       </div>
       <p role="status">{copied}</p>
       <p role="status">{lobby.phase === 'countdown' ? `Starting in ${lobby.countdown}…`
-        : sample!.observers < 2 ? 'Waiting for a second player'
-        : `${lobby.ready.filter(Boolean).length}/2 ready`}</p>
+        : solo ? 'Ready to play a bot, or invite friends'
+        : `${lobby.occupied.filter(seat=>lobby.ready[seat]).length}/${lobby.occupied.length} ready`}</p>
+      <p>{lobby.occupied.length}/{lobby.capacity} players</p>
     </section>}
     {lobby && result !== null && online && <section className="problem room-lobby" aria-label="Round result">
       <h2>{result === 'draw' ? 'Draw' : result === sample!.seat
         ? (lobby.matchOver ? 'You won the match!' : 'You won the round!')
         : (lobby.matchOver ? 'Your rival won the match' : 'Your rival won the round')}</h2>
-      <p>{result === 'draw' ? 'Both players fell together.' : `P${result+1} earned a star.`}</p>
-      <p>Round {lobby.round} · P1 {lobby.score[0]}–{lobby.score[1]} P2</p>
+      <p>{result === 'draw' ? 'The last fighters fell together.' : `${playerName(result)} earned a star.`}</p>
+      <p>Round {lobby.round}</p>
+      <ul className="room-scores" aria-label="Scores">
+        {scoreSeats.map(seat=><li key={seat}>{playerName(seat)} <b>{lobby.score[seat]}★</b></li>)}
+      </ul>
       <button disabled={lobby.ready[sample!.seat]}
         onClick={()=>connection.current?.send('continue', sample!.drop)}>
-        {lobby.ready[sample!.seat] ? 'Waiting for your rival' : lobby.matchOver ? 'Rematch' : 'Next round'}
+        {lobby.ready[sample!.seat] ? 'Waiting for the other players' : lobby.matchOver ? 'Rematch' : 'Next round'}
       </button>
     </section>}
     {lobby?.phase === 'playing' && <div className="round-clock" aria-label="Round score and elapsed match time">
-      P1 {lobby.score[0]}–{lobby.score[1]} P2 ·{' '}
+      Your score {lobby.score[sample!.seat]}★ ·{' '}
       {Math.floor(lobby.elapsedSeconds / 60)}:{String(lobby.elapsedSeconds % 60).padStart(2, '0')}
     </div>}
     {failed && <section className="problem" role="alert">
@@ -303,7 +312,7 @@ function Lab() {
         : privateRoom ? 'Check the code and make sure the room is open and has a free seat.' : 'Check the local room server and reconnect.'}</p>
       <button onClick={() => retry(n => n + 1)}>Try again</button>
     </section>}
-    <footer hidden={!!waiting}>
+    <footer hidden={!!waiting || eliminated}>
       <div className="hint"><kbd>WASD</kbd> Move <kbd>Space</kbd> Jump</div>
       <div className="tools">
       <button className="mouse" aria-pressed={locked}

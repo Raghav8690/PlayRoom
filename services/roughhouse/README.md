@@ -2,7 +2,7 @@
 
 [Build plan](../../docs/roughhouse/README.md) · [Arena preview](../../docs/roughhouse/drop-test.png) · [Physics](../../docs/roughhouse/physics.md)
 
-Collect four stars in one run across the 24 × 20 m obstacle course, play with five throwable toys or jump onto the fairground rides. Practice starts with orange P1. The swap button restarts the course as cyan P2 or switches back to orange. The other figure holds its pad and blocks runners and throws. Course tabs share the selected character with independent cameras. **Spar** gives each tab a separate fighter and fills an empty seat with a bot. **Private room** opens a two-player lobby for sparring.
+Collect four stars in one run across the 24 × 20 m obstacle course, play with five throwable toys or jump onto the fairground rides. Practice starts with orange P1. The swap button restarts the course as cyan P2 or switches back to orange. The other figure holds its pad and blocks runners and throws. Course tabs share the selected character with independent cameras. **Spar** gives each tab a separate fighter and fills an empty seat with a bot. **Private room** opens a lobby for one to eight players.
 
 ## Try it
 
@@ -18,13 +18,13 @@ Open [the local arena](http://127.0.0.1:5190/) in a WebGL 2 browser. Use this ex
 
 ### Private room playtest
 
-1. Choose **Private room → Create room**. Open the invite link in a second tab, or open the arena and enter the displayed room code under **Private room → Join room**.
-2. Choose **Ready** in both tabs. The server starts a three-second countdown and enables movement and combat when the round clock appears. Either player can cancel the countdown with **Unready**.
-3. Knock your rival off the arena to earn a star. If both fighters fall on the same simulation step, the round is a draw. The result screen shows the score and waits for both players to choose **Next round**.
-4. The first player to earn three stars wins the match. Both players can choose **Rematch** to clear the score and play again using the same room and seats.
-5. If a player leaves, the remaining player returns to the lobby and can use the same invite for a new opponent. **Leave room** returns to the course.
+1. Choose **Private room → Create room**. Invite up to seven friends using the link or room code. For a local playtest, open the link in additional tabs.
+2. Choose **Ready** in each tab. If you ready up alone, a bot fills the opponent seat. When everyone is ready, the server starts a three-second countdown. Players can select **Unready** to cancel the countdown. The room closes to new arrivals once the match starts.
+3. Knock other fighters off the arena. Eliminated players can watch the rest of the round. The last fighter standing earns a star. If the last fighters fall on the same simulation step, the round is a draw.
+4. Everyone can choose **Next round** on the result screen. The first fighter to three stars wins. Everyone can choose **Rematch** to clear the score and reuse the room and seats.
+5. If a player leaves, the room returns to the lobby with the same invite. **Leave room** returns you to the course.
 
-These invites use the local arena address. Use two tabs on the same machine for this phase. Reconnection and cross-device hosting are later milestones.
+These invites use the local arena address. Use tabs on the same machine for this phase. Reconnection and cross-device hosting are later milestones.
 
 ### Course and sparring controls
 

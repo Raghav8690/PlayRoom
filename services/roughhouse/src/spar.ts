@@ -28,7 +28,7 @@ export class Spar {
   private tick=0
   private carrier=-1
   private grip=0
-  private close=false
+  private carried=-1
   private botTurn=0
 
   constructor(private world:RAPIER.World, bodies:RAPIER.RigidBody[], private toys:ToyBox) {
@@ -53,26 +53,51 @@ export class Spar {
     fighter.expires = 0
   }
 
-  canLift(i:number) {
-    const a=this.fighters[i], b=this.fighters[1-i]
-    return this.carrier<0 && this.inReach() && a.grounded && b.grounded &&
+  opponent(seat:number, nearby=false) {
+    const fighter = this.fighters[seat]
+    if (!fighter.body.isEnabled()) return undefined
+    const origin = fighter.body.translation()
+    let best = nearby ? 1.06 : Infinity
+    let target: number | undefined
+    for (const [other, rival] of this.fighters.entries()) {
+      if (other === seat || !rival.body.isEnabled()) continue
+      const point = rival.body.translation()
+      const delta = {x:point.x-origin.x,y:point.y-origin.y,z:point.z-origin.z}
+      const distance = Math.hypot(delta.x,delta.z)
+      if (distance >= best || (nearby && (distance <= .1 || Math.abs(delta.y) >= .52 ||
+        this.world.castRay(new RAPIER.Ray(origin,delta),1,true,RAPIER.QueryFilterFlags.EXCLUDE_DYNAMIC)))) continue
+      best = distance
+      target = other
+    }
+    return target
+  }
+
+  canLift(i:number, target=this.opponent(i,true)) {
+    if (target === undefined) return false
+    const a=this.fighters[i], b=this.fighters[target]
+    return this.carrier<0 && a.grounded && b.grounded &&
       this.tick>=Math.max(a.ready,a.recover,b.recover) &&
       this.toys.heldBy(a.body)===null && this.toys.heldBy(b.body)===null
   }
 
-  private inReach() {
-    const p=this.fighters[0].body.translation(), q=this.fighters[1].body.translation()
-    const delta={x:q.x-p.x,y:q.y-p.y,z:q.z-p.z}
-    const distance=Math.hypot(delta.x,delta.z)
-    return distance>.1 && distance<1.06 && Math.abs(delta.y)<.52 &&
-      !this.world.castRay(new RAPIER.Ray(p,delta),1,true,RAPIER.QueryFilterFlags.EXCLUDE_DYNAMIC)
+  eliminate(seat:number, tick:number) {
+    const fighter = this.fighters[seat]
+    this.releaseInput(seat)
+    this.toys.release(fighter.body, tick)
+    fighter.body.setEnabled(false)
+    if (seat === this.carrier || seat === this.carried) {
+      const survivor = this.fighters[seat === this.carrier ? this.carried : this.carrier]
+      animate(survivor, 'idle', this.tick)
+      this.carrier = this.carried = -1
+      this.grip = 0
+    }
   }
 
   private bot(i:number) {
     const f=this.fighters[i], p=f.body.translation(), q=this.fighters[1-i].body.translation()
     const d=Math.hypot(q.x-p.x,q.z-p.z)
     const pace=d>.8 ? .54/d : 0
-    if (this.carrier===1-i) {
+    if (this.carried===i) {
       const heldFor=this.tick-this.fighters[1-i].since
       this.drive(i,{x:heldFor<secureTicks ? 0 : Math.sin(this.tick*.25),z:0,jump:heldFor===secureTicks+23})
       if (heldFor===secureTicks+36) this.act(i,'push')
@@ -81,7 +106,7 @@ export class Spar {
       if (this.tick-f.since>=secureTicks+38) this.act(i,'push')
     } else {
       this.drive(i,{x:(q.x-p.x)*pace,z:(q.z-p.z)*pace,jump:q.y-p.y>.55 && d<1.4})
-      if (this.close && this.tick>=f.ready && this.tick%60===45)
+      if (this.opponent(i,true)!==undefined && this.tick>=f.ready && this.tick%60===45)
         this.act(i,(['lift','strike','push','strike'] as const)[this.botTurn++%4])
     }
   }
@@ -119,7 +144,7 @@ export class Spar {
   }
 
   private hold() {
-    const a=this.fighters[this.carrier], b=this.fighters[1-this.carrier]
+    const a=this.fighters[this.carrier], b=this.fighters[this.carried]
     const p=a.body.translation(), q=b.body.translation()
     const age=this.tick-a.since
     const x=Math.sin(a.yaw), z=Math.cos(a.yaw)
@@ -146,7 +171,7 @@ export class Spar {
     const lost=this.grip<=0 || Math.hypot(q.x-p.x,q.z-p.z)>1.35 || Math.abs(q.y-p.y)>1.7
     const toss=!lost && age>=raiseTicks && a.action==='push'
     if (lost || toss || (age>=raiseTicks && a.action==='lift')) {
-      this.carrier=-1
+      this.carrier=this.carried=-1
       this.grip=0
       a.ready=b.ready=this.tick+20
       animate(a,toss?'throw':'idle',this.tick)
@@ -183,7 +208,7 @@ export class Spar {
   // Called after Rapier has resolved contacts. Never start a roll at the apex.
   land() {
     for (const f of this.fighters) {
-      if (f.motion!=='thrown' || !f.grounded) continue
+      if (!f.body.isEnabled() || f.motion!=='thrown' || !f.grounded) continue
       animate(f,'roll',this.tick)
       f.recover=f.ready=this.tick+16
     }
@@ -191,78 +216,83 @@ export class Spar {
 
   step(bot:number) {
     this.tick++
-    const [a,b]=this.fighters
-    const p=a.body.translation(), q=b.body.translation()
-    const dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz)
-    this.close=this.inReach()
-    if (bot>=0) this.bot(bot)
+    if (bot>=0 && this.fighters[bot].body.isEnabled()) this.bot(bot)
     this.fighters.forEach((f,i)=>{
+      if (!f.body.isEnabled()) return
       if (this.tick>=f.expires) f.drive=zero
-      if (f.motion!=='thrown' && this.carrier<0 && this.tick>=f.recover && this.tick-f.since>=12) f.motion='idle'
-      if (this.carrier<0 || this.carrier===i) this.motor(f,this.carrier===i)
+      if (f.motion!=='thrown' && this.carrier!==i && this.carried!==i &&
+          this.tick>=f.recover && this.tick-f.since>=12) f.motion='idle'
+      if (this.carried!==i) this.motor(f,this.carrier===i)
     })
-    if (this.carrier>=0) this.hold()
-    else {
-      // Resolve both requests together so a simultaneous counter can land.
-      // Check range at contact, after the wind-up. Both strikes are sampled
-      // before either knockback changes the opposing fighter's motion.
-      const strikes=this.fighters.map((f,i)=>{
-        const age=this.tick-f.since
-        if (!this.close || !f.grounded || this.fighters[1-i].motion==='roll') return
-        const facing=(Math.sin(f.yaw)*dx+Math.cos(f.yaw)*dz)*(i ? -1:1)/d
-        if (facing<.54) return
-        if (f.motion==='punch' && age===4 && d<.93) return 'punch'
-        if (f.motion==='kick' && age===6) return 'kick'
-      })
-      strikes.forEach((strike,i)=>{
-        if (!strike) return
-        const sign=i ? -1:1
-        const kick=strike==='kick'
-        this.knock(this.fighters[1-i],sign*dx/d,sign*dz/d,kick?4.5:2.3,kick?2.55:.85)
-      })
-      const moves=this.fighters.map(f=>f.grounded && !f.drive.jump && this.tick>=Math.max(f.ready,f.recover) ? f.action:null)
-      const liftable=moves.map((move,i)=>move==='lift' && this.canLift(i))
-      const clash=liftable[0] && liftable[1]
-      this.fighters.forEach((f,i)=>{
-        if (!moves[i]) return
-        if (moves[i]==='strike') {
-          const strike=f.nextStrike
-          f.nextStrike=strike==='punch' ? 'kick':'punch'
-          f.ready=this.tick+(strike==='punch' ? 13:22)
-          animate(f,strike,this.tick)
-        } else {
-          f.ready=this.tick+21
-          animate(f,moves[i]==='push'?'push':'reach',this.tick)
-        }
-        if (this.close) f.yaw=Math.atan2(dx,dz)+i*Math.PI
-      })
-      if (this.close) this.fighters.forEach((f,i)=>{
-        const other=this.fighters[1-i]
-        if (other.motion==='roll') return
-        const sign=i ? -1:1
-        if (moves[i]==='push' || clash) {
-          const speed=f.body.linvel()
-          const power=clash ? 2 : 3.2+clamp((speed.x*dx+speed.z*dz)*sign/d,5)*.15
-          this.knock(other,sign*dx/d,sign*dz/d,power,1.35)
-        } else if (liftable[i] && !moves[1-i]) {
-          this.carrier=i
-          this.grip=1
-          other.lastX=other.lastZ=0
-          animate(f,'carry',this.tick)
-          animate(other,'held',this.tick)
-        }
-      })
-    }
+    const carrier=this.carrier, carried=this.carried
+    if (carrier>=0) this.hold()
+    const targets = this.fighters.map((_,seat) => {
+      const target = this.opponent(seat,true)
+      if (target === undefined) return undefined
+      const p = this.fighters[seat].body.translation(), q = this.fighters[target].body.translation()
+      const d = Math.hypot(q.x-p.x,q.z-p.z)
+      return {seat:target,x:(q.x-p.x)/d,z:(q.z-p.z)/d,d}
+    })
+    const strikes = this.fighters.map((f,i)=>{
+      const target = targets[i]
+      if (!target || !f.grounded || target.seat===carrier || target.seat===carried ||
+          this.fighters[target.seat].motion==='roll') return
+      if (Math.sin(f.yaw)*target.x+Math.cos(f.yaw)*target.z<.54) return
+      const age=this.tick-f.since
+      if (f.motion==='punch' && age===4 && target.d<.93) return false
+      if (f.motion==='kick' && age===6) return true
+    })
+    strikes.forEach((kick,i)=>{
+      if (kick===undefined) return
+      const target=targets[i]!
+      this.knock(this.fighters[target.seat],target.x,target.z,kick?4.5:2.3,kick?2.55:.85)
+    })
+    const moves=this.fighters.map((f,i)=>f.body.isEnabled() && i!==carrier && i!==carried &&
+      f.grounded && !f.drive.jump && this.tick>=Math.max(f.ready,f.recover) ? f.action:null)
+    const liftable=moves.map((move,i)=>move==='lift' && !!targets[i] && this.canLift(i,targets[i]!.seat))
+    this.fighters.forEach((f,i)=>{
+      if (!moves[i]) return
+      if (moves[i]==='strike') {
+        const strike=f.nextStrike
+        f.nextStrike=strike==='punch' ? 'kick':'punch'
+        f.ready=this.tick+(strike==='punch' ? 13:22)
+        animate(f,strike,this.tick)
+      } else {
+        f.ready=this.tick+21
+        animate(f,moves[i]==='push'?'push':'reach',this.tick)
+      }
+      const target=targets[i]
+      if (target) f.yaw=Math.atan2(target.x,target.z)
+    })
+    this.fighters.forEach((f,i)=>{
+      const target=targets[i]
+      if (!target || target.seat===this.carrier || target.seat===this.carried) return
+      const other=this.fighters[target.seat]
+      if (other.motion==='roll') return
+      const clash=liftable[i] && liftable[target.seat] && targets[target.seat]?.seat===i
+      if (moves[i]==='push' || clash) {
+        const speed=f.body.linvel()
+        const power=clash ? 2 : 3.2+clamp(speed.x*target.x+speed.z*target.z,5)*.15
+        this.knock(other,target.x,target.z,power,1.35)
+      } else if (liftable[i] && this.carrier<0 && !moves[target.seat]) {
+        this.carrier=i
+        this.carried=target.seat
+        this.grip=1
+        other.lastX=other.lastZ=0
+        animate(f,'carry',this.tick)
+        animate(other,'held',this.tick)
+      }
+    })
     for (const f of this.fighters) {
       f.action=null
       if (f.drive.jump) f.drive={...f.drive,jump:false}
     }
   }
 
-  snapshot(bot:boolean) {
-    const age=this.carrier<0 ? -1 : this.tick-this.fighters[this.carrier].since
-    return {bot,secure:age>=0 && age<secureTicks,raised:age>=raiseTicks,grip:Math.max(0,this.grip),close:this.close,
+  snapshot(bot:boolean, seat=0) {
+    const age=this.carrier<0 || (seat!==this.carrier && seat!==this.carried) ? -1 : this.tick-this.fighters[this.carrier].since
+    return {bot,secure:age>=0 && age<secureTicks,raised:age>=raiseTicks,grip:age<0 ? 0 : Math.max(0,this.grip),close:this.opponent(seat,true)!==undefined,opponent:this.opponent(seat),
       fighters:this.fighters.map(f=>({...f.body.translation(),grounded:f.grounded,
-        yaw:f.yaw,held:this.toys.heldBy(f.body),nextStrike:f.nextStrike,motion:f.motion,age:this.tick-f.since,cooldown:Math.max(0,f.ready-this.tick)}))}
+        yaw:f.yaw,active:f.body.isEnabled(),held:this.toys.heldBy(f.body),nextStrike:f.nextStrike,motion:f.motion,age:this.tick-f.since,cooldown:Math.max(0,f.ready-this.tick)}))}
   }
 }

@@ -601,7 +601,7 @@ test('private fighters share positions and results, then rematch with the same s
   await until(result, 'both players receive a result')
   assert.equal(left.lobby.result, 'draw')
   assert.deepEqual(left.lobby, right.lobby)
-  assert.deepEqual(left.lobby.score, [0, 0])
+  assert.ok(left.lobby.score.every(score => score === 0))
 
   const advance = async () => {
     const drop = left.drop
@@ -621,12 +621,62 @@ test('private fighters share positions and results, then rematch with the same s
     await until(result, 'both players receive a round winner')
     assert.deepEqual(left.lobby, right.lobby)
     assert.equal(left.lobby.result, 0)
-    assert.deepEqual(left.lobby.score, [stars, 0])
+    assert.equal(left.lobby.score[0], stars)
+    assert.ok(left.lobby.score.slice(1).every(score => score === 0))
     assert.equal(left.lobby.matchOver, stars === 3)
   }
   await advance()
   assert.equal(left.lobby.round, 1)
-  assert.deepEqual(left.lobby.score, [0, 0])
+  assert.ok(left.lobby.score.every(score => score === 0))
   assert.equal(left.seat, 0)
   assert.equal(right.seat, 1)
+})
+
+test('private rooms start solo, seat eight people and score only the final elimination', {timeout: 25000}, async t => {
+  const server = await startServer(0)
+  const url = 'http://127.0.0.1:' + server.transport.server.address().port
+  const clients = []
+  const latest = []
+  t.after(async () => {
+    await Promise.allSettled(clients.map(room => room.leave()))
+    await server.gracefullyShutdown(false)
+  })
+
+  async function join(code) {
+    const client = new Client(url)
+    const room = await (code ? client.joinById(code) : client.create('private_spar'))
+    const index = clients.push(room)-1
+    room.onMessage('snapshot', sample => {latest[index] = sample})
+    return room
+  }
+
+  const solo = await join()
+  solo.send('ready', true)
+  await until(() => latest[0]?.lobby.phase === 'playing', 'solo countdown completed')
+  assert.equal(latest[0].duel.bot, true)
+  assert.equal(latest[0].duel.fighters.filter(f => f.active).length, 2)
+  await solo.leave()
+
+  const host = await join()
+  for (let i = 1; i < 8; i++) await join(host.roomId)
+  await assert.rejects(() => new Client(url).joinById(host.roomId))
+  const group = clients.slice(1)
+  await until(() => group.every((_,i) => latest[i+1]?.lobby.occupied.length === 8), 'all eight seats visible')
+  for (const room of group) room.send('ready', true)
+  await until(() => group.every((_,i) => latest[i+1].lobby.phase === 'playing'), 'eight fighters ready')
+  assert.deepEqual(latest.slice(1).map(sample => sample.seat), [0,1,2,3,4,5,6,7])
+  assert.equal(latest[1].duel.bot, false)
+  assert.equal(latest[1].duel.fighters.filter(f => f.active).length, 8)
+
+  const world = matchMaker.getLocalRoomById(host.roomId).simulation
+  const fall = seat => world.spar.fighters[seat].body.setTranslation({x:0,y:-3.1,z:0},true)
+  fall(0)
+  await until(() => !latest[1].duel.fighters[0].active, 'fallen host eliminated')
+  assert.equal(latest[1].lobby.phase, 'playing')
+  assert.ok(latest[1].lobby.score.every(value => value === 0))
+  for (let i = 1; i < 7; i++) fall(i)
+  await until(() => group.every((_,i) => latest[i+1].lobby.phase === 'result'), 'everyone receives the final result')
+  assert.equal(latest[1].lobby.result, 7)
+  assert.equal(latest[1].lobby.score[7], 1)
+  for (const sample of latest.slice(1)) assert.deepEqual(sample.lobby, latest[1].lobby)
 })
