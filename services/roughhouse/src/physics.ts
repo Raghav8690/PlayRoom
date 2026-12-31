@@ -33,7 +33,7 @@ export class DropWorld {
   tick = 0
   drop = 1
 
-  constructor() {
+  constructor(private readonly resetSparOnFall = true) {
     this.world.timestep = 1 / tickRate
     const shape = RAPIER.ColliderDesc
     this.world.createCollider(shape.cuboid(arena.width/2, .25, arena.depth/2).setTranslation(0, -.25, 0))
@@ -59,6 +59,10 @@ export class DropWorld {
 
   get position() { return this.body.translation() }
   get height() { return this.position.y }
+
+  get fallenFighters() {
+    return this.spar?.fighters.map(fighter => fighter.body.translation().y < -3) ?? []
+  }
 
   drive(x: number, z: number, jump: boolean) {
     if (!Number.isFinite(x) || !Number.isFinite(z)) return
@@ -150,7 +154,7 @@ export class DropWorld {
       this.spar.land()
       if (balloon) this.rides.riding='balloon'
       this.settled=this.spar.fighters[0].grounded
-      if (this.spar.fighters.some(f=>f.body.translation().y < -3)) this.reset()
+      if (this.resetSparOnFall && this.fallenFighters.some(Boolean)) this.reset()
       return
     }
     const point = this.position

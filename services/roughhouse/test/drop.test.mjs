@@ -547,3 +547,86 @@ test('the same grab and throw intents handle toys and opponents in Spar',async t
   assert.equal(a.motion,'throw')
   assert.equal(b.motion,'thrown')
 })
+
+test('private fighters share positions and results, then rematch with the same seats', {timeout: 35000}, async t => {
+  const server = await startServer(0)
+  const url = 'http://127.0.0.1:' + server.transport.server.address().port
+  const host = await new Client(url).create('private_spar')
+  const friend = await new Client(url).joinById(host.roomId)
+  t.after(async () => {
+    await Promise.all([host.leave(), friend.leave()])
+    await server.gracefullyShutdown(false)
+  })
+  let left, right
+  const hostPoses = new Map()
+  const friendPoses = new Map()
+  host.onMessage('snapshot', s => {
+    left = s
+    if (s.duel) hostPoses.set(s.tick, s.duel.fighters)
+  })
+  friend.onMessage('snapshot', s => {
+    right = s
+    if (s.duel) friendPoses.set(s.tick, s.duel.fighters)
+  })
+  const playing = () => left?.lobby.phase === 'playing' && right?.lobby.phase === 'playing'
+  const result = () => left?.lobby.phase === 'result' && right?.lobby.phase === 'result'
+  const simulation = matchMaker.getLocalRoomById(host.roomId).simulation
+  await until(() => left?.duel && right?.duel, 'private sparring seats')
+  host.send('ready', true)
+  friend.send('ready', true)
+  await until(playing, 'both ready and countdown completed')
+  assert.equal(left.seat, 0)
+  assert.equal(right.seat, 1)
+
+  const initial = left.x
+  host.send('drive', {x: -1, z: 0, jump: false})
+  await until(() => left.x < initial - .15, 'host movement')
+  host.send('drive', {x: 0, z: 0, jump: false})
+  await delay(500)
+  await until(() => friendPoses.has(left.tick), 'both clients sampled the same tick')
+  assert.deepEqual(hostPoses.get(left.tick), friendPoses.get(left.tick))
+  host.send('drive', {x: 0, z: 0, jump: true})
+  await until(() => left.height > 1.2, 'one jump reaches its apex')
+  await until(() => left.settled, 'jump landed')
+  await delay(200)
+  assert.ok(left.settled, 'held movement packets do not repeat a jump')
+
+  // Place both bodies below the edge before one physics tick to exercise the draw.
+  const fall = seat => {
+    const body = simulation.spar.fighters[seat].body
+    body.setTranslation({x: 0, y: -3.1, z: 0}, true)
+  }
+  fall(0)
+  fall(1)
+  await until(result, 'both players receive a result')
+  assert.equal(left.lobby.result, 'draw')
+  assert.deepEqual(left.lobby, right.lobby)
+  assert.deepEqual(left.lobby.score, [0, 0])
+
+  const advance = async () => {
+    const drop = left.drop
+    host.send('continue', drop)
+    host.send('continue', drop)
+    await until(() => left.lobby.ready[0], 'host voted to continue')
+    assert.equal(left.lobby.phase, 'result', 'one seat cannot start a new round')
+    friend.send('continue', drop)
+    await until(playing, 'both votes begin the next round')
+    host.send('continue', drop)
+    friend.send('continue', drop)
+  }
+
+  for (let stars = 1; stars <= 3; stars++) {
+    await advance()
+    fall(1)
+    await until(result, 'both players receive a round winner')
+    assert.deepEqual(left.lobby, right.lobby)
+    assert.equal(left.lobby.result, 0)
+    assert.deepEqual(left.lobby.score, [stars, 0])
+    assert.equal(left.lobby.matchOver, stars === 3)
+  }
+  await advance()
+  assert.equal(left.lobby.round, 1)
+  assert.deepEqual(left.lobby.score, [0, 0])
+  assert.equal(left.seat, 0)
+  assert.equal(right.seat, 1)
+})

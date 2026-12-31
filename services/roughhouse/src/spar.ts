@@ -46,6 +46,13 @@ export class Spar {
     if (action==='push' || action==='lift' || action==='strike') this.fighters[i].action=action
   }
 
+  releaseInput(seat: number) {
+    const fighter = this.fighters[seat]
+    fighter.drive = zero
+    fighter.action = null
+    fighter.expires = 0
+  }
+
   canLift(i:number) {
     const a=this.fighters[i], b=this.fighters[1-i]
     return this.carrier<0 && this.inReach() && a.grounded && b.grounded &&

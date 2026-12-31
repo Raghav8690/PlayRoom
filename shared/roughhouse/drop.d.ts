@@ -2,6 +2,17 @@
 export type DropSnapshot = {
   tick: number
   duel?: Duel
+  lobby?: {
+    code: string
+    ready: [boolean, boolean]
+    phase: 'waiting' | 'countdown' | 'playing' | 'result'
+    countdown: number
+    elapsedSeconds: number
+    round: number
+    score: [number, number]
+    result: 0 | 1 | 'draw' | null
+    matchOver: boolean
+  }
   drop: number
   seat: 0 | 1
   x: number

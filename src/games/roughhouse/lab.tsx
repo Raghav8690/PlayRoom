@@ -14,6 +14,14 @@ import './lab.css'
 type Status = 'Connecting' | 'Live' | 'Reconnecting' | 'Offline' | 'No WebGL'
 
 type Controller = ReturnType<typeof mountArena>['controller']
+type Destination = {kind: 'practice' | 'create'} | {kind: 'join', code: string}
+const roomCode = /^RH-[0-9A-F]{10}$/
+
+function inviteURL(code: string) {
+  const url = new URL(window.location.href)
+  url.searchParams.set('room', code)
+  return url.href
+}
 
 function Stick({control}: {control: React.RefObject<Controller>}) {
   const id = useRef<number>()
@@ -44,11 +52,17 @@ function Stick({control}: {control: React.RefObject<Controller>}) {
 }
 
 function Lab() {
+  const destination = useRef<Destination>((() => {
+    const code = new URLSearchParams(window.location.search).get('room')?.toUpperCase()
+    return code ? {kind:'join', code} : {kind:'practice'}
+  })())
   const host = useRef<HTMLDivElement>(null)
   const connection = useRef<Room | null>(null)
   const [sample, setSample] = useState<DropSnapshot>()
   const [status, setStatus] = useState<Status>('Connecting')
   const [attempt, retry] = useState(0)
+  const [joinCode, setJoinCode] = useState('')
+  const [copied, setCopied] = useState('')
   const control = useRef<Controller | null>(null)
   const [mode, setMode] = useState<MouseMode>('free')
   const count = prizes.filter((_, i) => (sample?.stars ?? 0) & (1 << i)).length
@@ -56,6 +70,10 @@ function Lab() {
   const locked = mode === 'locked'
   const online = status === 'Live'
   const duel=sample?.duel
+  const lobby = sample?.lobby
+  const waiting = lobby && lobby.phase !== 'playing'
+  const result = lobby?.phase === 'result' ? lobby.result : null
+  const privateRoom = destination.current.kind !== 'practice'
   const me=duel?.fighters[sample!.seat]
   const lifted=me?.motion==='held' || me?.motion==='escape'
   const lifting=me?.motion==='carry'
@@ -67,8 +85,22 @@ function Lab() {
   const alternate = sample?.seat === 1 ? 0 : 1
   const failed = status === 'Offline' || status === 'No WebGL'
 
+  function switchRoom(next: Destination) {
+    control.current?.clear()
+    destination.current = next
+    const url = new URL(window.location.href)
+    url.searchParams.delete('room')
+    if (next.kind === 'join') url.searchParams.set('room', next.code)
+    window.history.replaceState(null, '', url)
+    setCopied('')
+    setSample(undefined)
+    setStatus('Connecting')
+    retry(n => n + 1)
+  }
+
   useEffect(() => {
     let active = true
+    let wasPlaying = false
     let arena: ReturnType<typeof mountArena>
     setSample(undefined)
     setMode('free')
@@ -90,15 +122,26 @@ function Lab() {
       return
     }
     const connect = async () => {
-      const room = await new Client('http://127.0.0.1:2567').joinOrCreate('drop_test')
+      const target = destination.current
+      const client = new Client('http://127.0.0.1:2567')
+      if (target.kind === 'join' && !roomCode.test(target.code)) throw new Error('Invalid room code')
+      const room = await (target.kind === 'join' ? client.joinById(target.code)
+        : target.kind === 'create' ? client.create('private_spar') : client.joinOrCreate('drop_test'))
       if (!active) { await room.leave(); return }
+      if (target.kind === 'create') {
+        destination.current = {kind:'join', code:room.roomId}
+        window.history.replaceState(null, '', inviteURL(room.roomId))
+      }
       connection.current = room
       room.reconnection.minUptime = 0
       room.onMessage<DropSnapshot>('snapshot', next => {
         if (!active) return
+        const playing = next.lobby?.phase === 'playing'
+        if (wasPlaying && !playing) arena.controller.clear()
+        wasPlaying = playing
         arena.update(next)
         // Keep the transport clock out of the React render loop when the toy is idle.
-        setSample(last => !next.duel && last?.drop === next.drop && last.observers === next.observers &&
+        setSample(last => !next.lobby && !next.duel && last?.drop === next.drop && last.observers === next.observers &&
           last.held===next.held && last.nearby===next.nearby && last.riding===next.riding &&
           last.height === next.height && last.stars === next.stars && last.settled === next.settled ? last : next)
         setStatus('Live')
@@ -139,7 +182,7 @@ function Lab() {
     <div ref={host} className="world" aria-label="Candy playground obstacle course"/>
     <header>
       <div className="brand"><img src={pad} alt="PlayRoom"/><h1>Roughhouse</h1></div>
-      {duel && <div className="fight-state">
+      {duel && !waiting && <div className="fight-state">
         <strong>You · P{sample!.seat+1} <small>vs {duel.bot?'Bot':'P'+(alternate+1)}</small></strong>
         {duel.grip>0 ? <>
           <span>{lifted ? (duel.secure?'Get ready to escape':'Wiggle, jump or push!') : (duel.secure?'Run & throw!':'Grip fading!')}</span>
@@ -150,12 +193,32 @@ function Lab() {
         <span aria-hidden="true">★</span>{complete ? 'All stars!' : <>{count} / {prizes.length}</>}
       </div>}
       <div className="actions">
-        <button className="mode" disabled={!online || (!duel && !ready)} onClick={e=>{
+        {privateRoom ? <button className="mode" onClick={()=>switchRoom({kind:'practice'})}>Leave room</button>
+        : <GameDialog title="Private sparring" triggerClass="mode" trigger="Private room" onOpen={()=>control.current?.clear()}>
+          <p>Create a room for two players, or join with a friend's code.</p>
+          <div className="room-actions">
+            <button type="button" onClick={e=>{
+              e.currentTarget.closest('dialog')?.close()
+              switchRoom({kind:'create'})
+            }}>Create room</button>
+          </div>
+          <form className="room-actions" onSubmit={e=>{
+            e.preventDefault()
+            if (!roomCode.test(joinCode)) return
+            e.currentTarget.closest('dialog')?.close()
+            switchRoom({kind:'join', code:joinCode})
+          }}>
+            <label>Room code <input value={joinCode} onChange={e=>setJoinCode(e.target.value.trim().toUpperCase())}
+              placeholder="RH-…" maxLength={13} autoComplete="off" spellCheck={false}/></label>
+            <button disabled={!roomCode.test(joinCode)}>Join room</button>
+          </form>
+        </GameDialog>}
+        {!privateRoom && <button className="mode" disabled={!online || (!duel && !ready)} onClick={e=>{
           e.currentTarget.blur()
           control.current?.clear()
           connection.current?.send('spar',!duel)
-        }}>{duel?'Course':'Spar'}</button>
-        {!duel && <button className="swap" disabled={!ready} aria-label={'Restart as P'+(alternate+1)}
+        }}>{duel?'Course':'Spar'}</button>}
+        {!privateRoom && !duel && <button className="swap" disabled={!ready} aria-label={'Restart as P'+(alternate+1)}
           title={'Restart as P'+(alternate+1)}
           onClick={e=>{
             e.currentTarget.blur()
@@ -171,6 +234,7 @@ function Lab() {
           {online && <span className="count">{sample?.observers}/2</span>}
         </span>
         <GameDialog title="How to play" triggerClass="help" trigger="How to play" onOpen={()=>control.current?.clear()}>
+          <p>Choose <b>Private room</b> and send the invite link or room code to another player on this playtest server. Both players select <b>Ready</b>. Move and attack when the countdown ends. Knock your rival off the arena to earn a star. If both fall together, nobody scores. First to three stars wins. Both players can start the next round or rematch from the result screen.</p>
           <p><b>Spar</b> against a bot or open a second tab to fight a friend. Each tab gets its own fighter. Switching modes restarts both players.</p>
           <ol>
             <li>Run towards your opponent. When you see <b>In reach</b>, press <b>Q</b> or tap <b>Push</b> to shove. A running start adds force. A missed push needs time to recover.</li>
@@ -195,12 +259,51 @@ function Lab() {
         </GameDialog>
       </div>
     </header>
+    {lobby && waiting && result === null && online && <section className="problem room-lobby" aria-label="Private room lobby">
+      <h2>Private sparring</h2>
+      {lobby.round > 1 && <p>Round {lobby.round} · P1 {lobby.score[0]}–{lobby.score[1]} P2</p>}
+      <p>Room code <b>{lobby.code}</b></p>
+      <input aria-label="Invite link" readOnly value={inviteURL(lobby.code)} onFocus={e=>e.currentTarget.select()}/>
+      <div className="room-actions">
+        <button onClick={async ()=>{
+          try {
+            await navigator.clipboard.writeText(inviteURL(lobby.code))
+            setCopied('Invite copied')
+          } catch {
+            setCopied('Select the invite link above to copy it.')
+          }
+        }}>Copy invite</button>
+        <button aria-pressed={lobby.ready[sample!.seat]} onClick={()=>{
+          connection.current?.send('ready', !lobby.ready[sample!.seat])
+        }}>{lobby.ready[sample!.seat] ? 'Unready' : 'Ready'}</button>
+      </div>
+      <p role="status">{copied}</p>
+      <p role="status">{lobby.phase === 'countdown' ? `Starting in ${lobby.countdown}…`
+        : sample!.observers < 2 ? 'Waiting for a second player'
+        : `${lobby.ready.filter(Boolean).length}/2 ready`}</p>
+    </section>}
+    {lobby && result !== null && online && <section className="problem room-lobby" aria-label="Round result">
+      <h2>{result === 'draw' ? 'Draw' : result === sample!.seat
+        ? (lobby.matchOver ? 'You won the match!' : 'You won the round!')
+        : (lobby.matchOver ? 'Your rival won the match' : 'Your rival won the round')}</h2>
+      <p>{result === 'draw' ? 'Both players fell together.' : `P${result+1} earned a star.`}</p>
+      <p>Round {lobby.round} · P1 {lobby.score[0]}–{lobby.score[1]} P2</p>
+      <button disabled={lobby.ready[sample!.seat]}
+        onClick={()=>connection.current?.send('continue', sample!.drop)}>
+        {lobby.ready[sample!.seat] ? 'Waiting for your rival' : lobby.matchOver ? 'Rematch' : 'Next round'}
+      </button>
+    </section>}
+    {lobby?.phase === 'playing' && <div className="round-clock" aria-label="Round score and elapsed match time">
+      P1 {lobby.score[0]}–{lobby.score[1]} P2 ·{' '}
+      {Math.floor(lobby.elapsedSeconds / 60)}:{String(lobby.elapsedSeconds % 60).padStart(2, '0')}
+    </div>}
     {failed && <section className="problem" role="alert">
       <strong>{status === 'No WebGL' ? '3D view unavailable' : 'Lost the room'}</strong>
-      <p>{status === 'No WebGL' ? 'Enable hardware acceleration in a browser with WebGL 2.' : 'Check the local room server and reconnect.'}</p>
+      <p>{status === 'No WebGL' ? 'Enable hardware acceleration in a browser with WebGL 2.'
+        : privateRoom ? 'Check the code and make sure the room is open and has a free seat.' : 'Check the local room server and reconnect.'}</p>
       <button onClick={() => retry(n => n + 1)}>Try again</button>
     </section>}
-    <footer>
+    <footer hidden={!!waiting}>
       <div className="hint"><kbd>WASD</kbd> Move <kbd>Space</kbd> Jump</div>
       <div className="tools">
       <button className="mouse" aria-pressed={locked}
@@ -230,13 +333,13 @@ function Lab() {
       </button>}
       </div>
       {mode==='blocked' && <div className="notice" role="status">Mouse lock unavailable. Drag to look.</div>}
-      <button className="drop" disabled={!ready} aria-label="Drop again"
+      {!privateRoom && <button className="drop" disabled={!ready} aria-label="Drop again"
         onClick={e=>{ e.currentTarget.blur(); connection.current?.send('drop') }}>
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M3 10a9 9 0 1 1 1.6 8M3 4v7h7"/>
         </svg>
         <span>Drop again</span><kbd>R</kbd>
-      </button>
+      </button>}
       <Stick control={control}/>
       <button className="jump" disabled={!online}
         onPointerDown={e=>{e.preventDefault();control.current?.jump()}}

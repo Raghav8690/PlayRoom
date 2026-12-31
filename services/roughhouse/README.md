@@ -2,7 +2,7 @@
 
 [Build plan](../../docs/roughhouse/README.md) · [Arena preview](../../docs/roughhouse/drop-test.png) · [Physics](../../docs/roughhouse/physics.md)
 
-Collect four stars in one run across the 24 × 20 m obstacle course, play with five throwable toys or jump onto the fairground rides. Practice starts with orange P1. The swap button restarts the course as cyan P2 or switches back to orange. The other figure holds its pad and blocks runners and throws. Course tabs share the selected character with independent cameras. **Spar** gives each tab a separate fighter and fills an empty seat with a bot. Private invitations and competitive play are later tasks.
+Collect four stars in one run across the 24 × 20 m obstacle course, play with five throwable toys or jump onto the fairground rides. Practice starts with orange P1. The swap button restarts the course as cyan P2 or switches back to orange. The other figure holds its pad and blocks runners and throws. Course tabs share the selected character with independent cameras. **Spar** gives each tab a separate fighter and fills an empty seat with a bot. **Private room** opens a two-player lobby for sparring.
 
 ## Try it
 
@@ -15,6 +15,18 @@ npm run roughhouse
 ```
 
 Open [the local arena](http://127.0.0.1:5190/) in a WebGL 2 browser. Use this exact origin. The launcher binds Vite to loopback port 5190 and the separate room process to loopback port 2567. Neither service requires a Cloudflare account.
+
+### Private room playtest
+
+1. Choose **Private room → Create room**. Open the invite link in a second tab, or open the arena and enter the displayed room code under **Private room → Join room**.
+2. Choose **Ready** in both tabs. The server starts a three-second countdown and enables movement and combat when the round clock appears. Either player can cancel the countdown with **Unready**.
+3. Knock your rival off the arena to earn a star. If both fighters fall on the same simulation step, the round is a draw. The result screen shows the score and waits for both players to choose **Next round**.
+4. The first player to earn three stars wins the match. Both players can choose **Rematch** to clear the score and play again using the same room and seats.
+5. If a player leaves, the remaining player returns to the lobby and can use the same invite for a new opponent. **Leave room** returns to the course.
+
+These invites use the local arena address. Use two tabs on the same machine for this phase. Reconnection and cross-device hosting are later milestones.
+
+### Course and sparring controls
 
 1. Press **L** to lock the pointer. Move the mouse freely to look around and scroll to zoom. Press **L** again or **Esc** to release. Dragging works on touch and when pointer lock is unavailable.
 2. Move with **WASD**, the arrows or the thumbstick. Jump with **Space** or **Jump**. Start by clearing the pink hurdle and hopping onto the northern drum.
