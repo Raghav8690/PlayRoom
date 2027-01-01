@@ -54,13 +54,14 @@ export function challenge(query:string) {
   const single=mode==='practice'
   const target=params.get('score')??''
   const valid=(key:string)=>params.getAll(key).length===1
-  if(!valid('v') || params.get('v')!=='1' || !valid('seed') || !/^\d{1,10}$/.test(seed) ||
+  const version=params.get('v')
+  if(!valid('v') || (version!=='1' && version!=='2') || !valid('seed') || !/^\d{1,10}$/.test(seed) ||
     +seed>0xffffffff || params.getAll('mode').length>1 || (!single && mode!=='five'))
-    return {seed:dailySeed(),single:false,target:undefined}
-  return {seed:+seed,single,target:valid('score') && /^\d{1,3}\.\d{2}$/.test(target) &&
+    return {seed:dailySeed(),single:false,target:undefined,version:2 as const}
+  return {seed:+seed,single,version:version==='1' ? 1 as const : 2 as const,target:valid('score') && /^\d{1,3}\.\d{2}$/.test(target) &&
     +target<=(single?100:500) ? +target : undefined}
 }
-export function path(seed:number,single:boolean,score?:number) {
-  return '/games/perfect-cut/?v=1&mode='+(single?'practice':'five')+'&seed='+seed+
+export function path(seed:number,single:boolean,score?:number,version:1|2=2) {
+  return '/games/perfect-cut/?v='+version+'&mode='+(single?'practice':'five')+'&seed='+seed+
     (score===undefined?'':'&score='+score.toFixed(2))
 }

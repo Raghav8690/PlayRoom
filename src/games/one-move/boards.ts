@@ -1,11 +1,12 @@
 // Four shelves, left to right. Each cell is a domino (d), a spring ball (*),
-// a bare section of rail (-), or an opening (space). Ramps are x, y, length, tilt.
+// a heavy roller (o), bare rail (-), or an opening (space). Ramps are x, y, length, tilt.
 type Board = {
   name: string
   goal: number
   aim: number
   rows: string[]
   ramps: [number,number,number,number][]
+  bumpers?: [number,number][]
 }
 
 export const boards:Board[] = [
@@ -69,6 +70,126 @@ export const boards:Board[] = [
     '  *ddd**ddd*  ',
     'd*dd*dddd*dd*d',
   ],ramps:[[240,291,64,14],[136,99,76,-19],[344,99,76,19]]},
+  {name:'Rubber room',goal:20,aim:120,rows:[
+    'dd*dd    dd*dd',
+    '   d*dddd*d   ',
+    'd*dddd  dddd*d',
+    'ddd*dddddd*ddd',
+  ],ramps:[[44,278,70,23]],bumpers:[[240,151]]},
+  {name:'Heavy delivery',goal:22,aim:120,rows:[
+    '  d*od    do*d',
+    'o*dddd  dddd*o',
+    '   dd*oo*dd   ',
+    'dodd*dddd*dodd',
+  ],ramps:[[77,170,88,-19],[405,408,76,21]]},
+  {name:'Corner pocket',goal:22,aim:235,rows:[
+    'o*dd      dd*o',
+    '  *ddd  dddo  ',
+    'd*do   od*d   ',
+    'dd*dddddddd*dd',
+  ],ramps:[[241,158,140,0],[55,276,70,24]],bumpers:[[385,262]]},
+  {name:'Bumper alley',goal:26,aim:123,rows:[
+    '  od*d  d*do  ',
+    'dd*dd    dd*dd',
+    '  ddodd*dodd  ',
+    'd*dddd**dddd*d',
+  ],ramps:[[240,401,94,-17]],bumpers:[[155,138],[325,139]]},
+  {name:'Package drop',goal:24,aim:36,rows:[
+    'd*oddd        ',
+    '   dd*do      ',
+    '      od*dddd ',
+    'dddo*dddd*oddd',
+  ],ramps:[[341,170,144,-26],[99,417,104,20]],bumpers:[[79,282]]},
+  {name:'Wrecking crew',goal:23,aim:94,rows:[
+    '  od*    *do  ',
+    'ddo*dd  dd*odd',
+    ' o*dd    dd*o ',
+    'd*dddooodddd*d',
+  ],ramps:[[322,140,96,20],[427,278,71,-19]],bumpers:[[83,286]]},
+  {name:'The funnel',goal:25,aim:66,rows:[
+    'ddo*      *odd',
+    '  dd*d  d*dd  ',
+    '    o*dd*o    ',
+    'dd*oddddddo*dd',
+  ],ramps:[[103,265,141,24],[377,265,141,-24]],bumpers:[[240,351]]},
+  {name:'Shelf switch',goal:25,aim:280,rows:[
+    'd*ddd   o*do  ',
+    '      dd*ddddo',
+    'oddd*d    d*dd',
+    'dd*ddodddo*ddd',
+  ],ramps:[[330,134,123,-15],[86,280,113,24],[238,424,62,12]]},
+  {name:'Ricochet café',goal:29,aim:122,rows:[
+    'dd*o  dd  o*dd',
+    '   od*dd*do   ',
+    'd*dd      dd*d',
+    'dd*dddd**dd*dd',
+  ],ramps:[[65,152,89,21]],bumpers:[[359,120],[120,283],[361,421]]},
+  {name:'Stepping stones',goal:24,aim:334,rows:[
+    ' ddod    dod* ',
+    ' o*ddd  ddd*o ',
+    'ddd*d  *dddodd',
+    'do*dddooodd*od',
+  ],ramps:[[244,154,102,-20],[52,287,95,20],[430,289,89,-22]],bumpers:[[237,396]]},
+  {name:'Cross traffic',goal:26,aim:82,rows:[
+    'd*ddo    odd*d',
+    '  odd*  *ddo  ',
+    'dd*ddodo*ddddd',
+    'dodd*    *ddod',
+  ],ramps:[[109,157,97,18],[371,159,97,-18]],bumpers:[[240,290],[58,421],[423,415]]},
+  {name:'Tilt-a-whirl',goal:29,aim:280,rows:[
+    'dd*d   dd*do  ',
+    '   od*d*dd    ',
+    'o*d     ddod*d',
+    'dd*ddoddod*ddd',
+  ],ramps:[[325,129,117,26],[157,271,107,-26],[347,411,115,-20]],bumpers:[[75,130]]},
+  {name:'Twin towers',goal:24,aim:24,rows:[
+    'do*dd    dd*od',
+    'dd*do    od*dd',
+    'd*ddd    ddd*d',
+    'ddodd*dd*ddodd',
+  ],ramps:[[239,374,101,9]],bumpers:[[240,150],[240,286]]},
+  {name:'Chain mail',goal:29,aim:40,rows:[
+    ' o*ddo  odd*o ',
+    'ddodd*    *odd',
+    '  d*ddoo*d*d  ',
+    'dddod*dd*doddd',
+  ],ramps:[[240,133,73,-16],[66,282,87,-18],[416,432,74,18]],bumpers:[[148,428]]},
+  {name:'Crisscross',goal:28,aim:290,rows:[
+    'ddd*od     d*o',
+    'o*d     od*ddd',
+    'dd*ddo  dd*dod',
+    'ddod*dddd*oddd',
+  ],ramps:[[372,148,128,-23],[117,282,108,23],[306,425,80,-17]],bumpers:[[240,307]]},
+  {name:'Cannonball run',goal:30,aim:6,rows:[
+    'ood*      *doo',
+    '  oodd**ddoo  ',
+    'dd*do    od*dd',
+    'oddd*oddo*dddo',
+  ],ramps:[[240,147,142,14],[69,277,89,22],[412,420,86,-24]],bumpers:[[233,400]]},
+  {name:'Pinball gauntlet',goal:31,aim:152,rows:[
+    ' d*do    od*d ',
+    'ddod*  *doddod',
+    '   o*ddd*o    ',
+    'ddd*oddddo*ddd',
+  ],ramps:[[121,161,70,-16],[365,275,99,23]],bumpers:[[315,120],[158,281],[395,413]]},
+  {name:'Break the bridge',goal:27,aim:18,rows:[
+    'dd*dd    dd*dd',
+    'oddd*o  o*dddo',
+    '  ddo*  *odd  ',
+    'dd*ddddoddd*dd',
+  ],ramps:[[328,133,102,-23],[172,298,75,12],[59,418,84,23]],bumpers:[[427,411]]},
+  {name:'The big squeeze',goal:29,aim:68,rows:[
+    'o*ddd    ddd*o',
+    ' ddo*    *odd ',
+    'ddodd*    *odd',
+    'd*ddod**dodd*d',
+  ],ramps:[[96,144,82,19],[386,271,107,-23],[360,428,77,13]],bumpers:[[315,120],[143,283]]},
+  {name:'One last bounce',goal:27,aim:62,rows:[
+    ' dd*od  do*dd ',
+    'o*ddd    ddd*o',
+    'ddod*dddd*oddd',
+    'd*dod*dd*dod*d',
+  ],ramps:[[240,153,94,14],[57,290,86,21],[422,426,72,-18]],bumpers:[[337,124],[142,408]]},
 ]
 
 export function hitPoints(combo:number,star:boolean) {
@@ -76,7 +197,7 @@ export function hitPoints(combo:number,star:boolean) {
 }
 
 export function maxScore(index:number) {
-  const targets=boards[index].rows.join('').match(/[d*]/g)??[]
+  const targets=boards[index].rows.join('').match(/[d*o]/g)??[]
   return targets.reduce((sum,cell,i)=>sum+hitPoints(i+1,cell==='*'),0)
 }
 
@@ -84,7 +205,8 @@ export function challenge(search:string) {
   const params=new URLSearchParams(search)
   const read=(key:string)=>params.getAll(key).length===1 ? params.get(key) : null
   const board=read('board')
-  if(!['1','2'].includes(read('v')??'') || !board || !/^[1-9]\d?$/.test(board) || +board>boards.length)
+  const version=read('v')
+  if(!['1','2'].includes(version??'') || !board || !/^[1-9]\d?$/.test(board) || +board>(version==='1'?10:boards.length))
     return {index:0,target:undefined}
   const score=read('score')
   const index=+board-1

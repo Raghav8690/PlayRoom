@@ -3,12 +3,12 @@ import {path,type Cut} from './rules.ts'
 import type {Shape} from './shapes.ts'
 import {scoreCard} from './paint.ts'
 
-export function Share({shape,result,total,seed,single}:{
-  shape:Shape; result:Cut; total:number; seed:number; single:boolean
+export function Share({shape,result,total,seed,single,version}:{
+  shape:Shape; result:Cut; total:number; seed:number; single:boolean; version:1|2
 }) {
   const [image,setImage]=useState<{file:File,url:string}>()
   const [message,setMessage]=useState('')
-  const url=location.origin+path(seed,single,total)
+  const url=location.origin+path(seed,single,total,version)
   useEffect(()=>{
     let active=true, source=''
     scoreCard(shape,result,total,seed,single).then(file=>{

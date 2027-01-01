@@ -29,6 +29,10 @@ The result shows hits, points and longest combo. **Challenge a friend** sends a 
 
 ## Boards
 
+The campaign has 30 boards. Levels 11–15 introduce mint bumpers and steel rollers with room to experiment. Levels 16–20 use rollers to carry chains between staggered shelves. Levels 21–25 combine ramps and banks through offset gaps. Levels 26–30 ask for more precise ricochets through dense layouts.
+
+Mint bumpers stay fixed and redirect moving pieces. They do not count toward the hit goal. Steel rollers are the same diameter as the other balls and carry more momentum. Each roller counts once and scores like a regular domino.
+
 | Board | Hits | What to look for |
 | --- | ---: | --- |
 | First domino | 16 | A long first row and a forgiving starting angle |
@@ -45,6 +49,6 @@ The result shows hits, points and longest combo. **Challenge a friend** sends a 
 ## Implementation and checks
 
 - The browser loads [the game client](src/games/one-move/index.tsx) from the hub. A fixed board number and version identify the layout. The score is an unverified target. There is no room, account or new Worker.
-- [Board layouts](src/games/one-move/boards.ts) feed [the simulation](src/games/one-move/round.ts). Matter runs at 120 fixed steps per second with sleeping bodies and bounded speeds. Each board has 35–45 moving pieces including the marble. Physics may vary across devices.
+- [Board layouts](src/games/one-move/boards.ts) feed [the simulation](src/games/one-move/round.ts). Matter runs at 120 fixed steps per second with sleeping bodies and bounded speeds. The board data sets the number and placement of moving targets. Physics may vary across devices.
 - The board pauses behind the instructions. Reduced motion removes the particle bursts, trail and slow finish. Sound is optional. Unlocks, face choice, local bests and the mute preference use the `one-move:v1:` storage prefix.
 - [Rule tests](tests/unit/one-move.test.mjs) exercise a winning angle on every board, missed goals, score limits, the preview and challenge parsing. [Browser tests](tests/integration/hub.test.mjs) cover guides, touch cancellation, keyboard play, missed goals, sharing, level locks, optional skips and face persistence.

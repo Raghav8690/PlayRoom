@@ -29,9 +29,9 @@ Watch the final five seconds, retry the same seed, or share a challenge from res
 
 Draw one line through a shape to split its area as evenly as possible. Press outside the shape and release beyond the other edge. A 50/50 split earns 100 points. Misses cost nothing. Keyboard players can focus the board, aim with the arrow keys and press Enter.
 
-**Daily five** gives everyone the same five shapes each UTC day. Try to score 500. **Practice** lets you browse 30 shapes and immediately retry a single cut. The game stores best scores and sound preferences on this device. Use the trophy to view or clear records.
+**Daily five** gives everyone the same five shapes each UTC day. Try to score 500. **Practice** lets you browse 50 shapes and immediately retry a single cut. The game stores best scores and sound preferences on this device. Use the trophy to view or clear records.
 
-Share the final result as a PNG or send a challenge link for the same shapes. Try `/games/perfect-cut/?v=1&mode=five&seed=12345`. An optional `score` is an unverified target. See the [Perfect Cut brief](perfect_cut.md) for details.
+Share the final result as a PNG or send a challenge link for the same shapes. Try `/games/perfect-cut/?v=2&mode=five&seed=12345`. An optional `score` is an unverified target. See the [Perfect Cut brief](perfect_cut.md) for details.
 
 ## One Move
 

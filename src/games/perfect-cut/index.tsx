@@ -9,7 +9,7 @@ import {Share} from './Share.tsx'
 import {chime,read,record,records,save,silence} from './device.ts'
 import {colors} from './paint.ts'
 import {challenge,dailySeed,path,percentages,type Cut} from './rules.ts'
-import {deal,shapes} from './shapes.ts'
+import {deal,originalShapeCount,shapes} from './shapes.ts'
 import {dismissBootLoader} from '../../loader/PlayRoomLoader'
 import '@fontsource-variable/fredoka'
 import '@fontsource/archivo-black/latin.css'
@@ -42,8 +42,9 @@ function Guide() {
 function Game() {
   const [initial]=useState(()=>challenge(location.search))
   const [round,setRound]=useState(initial)
-  const {seed,single,target}=round
-  const pieces=useMemo(()=>deal(seed,single),[seed,single])
+  const {seed,single,target,version}=round
+  const pieces=useMemo(()=>deal(seed,single,version),[seed,single,version])
+  const practiceCount=version===1?originalShapeCount:shapes.length
   const [index,setIndex]=useState(0)
   const [cuts,setCuts]=useState<Cut[]>([])
   const [miss,setMiss]=useState(false)
@@ -62,7 +63,7 @@ function Game() {
 
   function start(nextSeed:number,nextSingle:boolean) {
     history.replaceState(null,'',path(nextSeed,nextSingle))
-    setRound({seed:nextSeed,single:nextSingle,target:undefined})
+    setRound({seed:nextSeed,single:nextSingle,target:undefined,version:2})
     retry()
   }
   function retry() {
@@ -71,7 +72,7 @@ function Game() {
     setIndex(0)
   }
   function turn(step:number) {
-    start((seed%shapes.length+step+shapes.length)%shapes.length,true)
+    start((seed%practiceCount+step+shapes.length)%shapes.length,true)
   }
   function submit(c:Cut) {
     if(result) return
@@ -111,7 +112,7 @@ function Game() {
       </div>
       <section className="summary" aria-label="Progress">
         <div className="stats">
-          <span>{single?'Shape '+(seed%shapes.length+1)+' / '+shapes.length:
+          <span>{single?'Shape '+(seed%practiceCount+1)+' / '+practiceCount:
             (otherDay?'Challenge':'Cut')+' '+(index+1)+' / 5'}</span>
           <span>Score <strong>{total.toFixed(2)}</strong> / {single?100:500}</span>
         </div>
@@ -142,7 +143,7 @@ function Game() {
               {single?'Next shape':done?'Play again':'Next cut'}<Icon name={done && !single?'retry':'next'}/>
             </button>
           </div>
-          {done && <Share {...{shape,result,total,seed,single}}/>}
+          {done && <Share {...{shape,result,total,seed,single,version}}/>}
         </> : <>
           <h2>{miss?'Try that again':<>Aim for <span>50/50</span></>}</h2>
           <p>{miss?'Cross every part of the shape. Start and finish in the empty space.':
