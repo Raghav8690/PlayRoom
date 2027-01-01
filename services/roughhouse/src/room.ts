@@ -1,10 +1,10 @@
 import {Room, type AuthContext, type Client} from '@colyseus/core'
 import {randomBytes} from 'node:crypto'
-import type {Drive, DropSnapshot, FightAction, GrabInput, ToyAction} from '../../../shared/roughhouse/drop.js'
+import type {Drive, DropSnapshot, FightAction, FightCommand, GrabInput, GrabCommand, InputStamp, MoveCommand, ToyAction} from '../../../shared/roughhouse/drop.js'
 import {roomSeats} from './course.js'
 import {DropWorld, tickRate} from './physics.js'
 
-export const browserOrigin = 'http://127.0.0.1:5190'
+export const browserOrigin = process.env.ROUGHOUSE_BROWSER_ORIGIN ?? 'http://127.0.0.1:5190'
 const activeCodes = new Set<string>()
 const countdownTicks = tickRate * 3
 const winningScore = 3
@@ -31,6 +31,7 @@ export class DropRoom extends Room {
   private result: NonNullable<DropSnapshot['lobby']>['result'] = null
   private departureEndedRound = false
   private reconnecting = new Set<number>()
+  private inputAcks = new Map<number, number>()
   private host: number | null = null
 
   onJoin(client:Client) {
@@ -78,24 +79,35 @@ export class DropRoom extends Room {
     this.onMessage('spar', (_,enabled:unknown)=>{
       if (!this.privateSpar && typeof enabled==='boolean') sim.setSpar(enabled)
     })
-    this.onMessage('fight', (client,action:FightAction)=>{
+    this.onMessage('fight', (client,input:FightAction|FightCommand)=>{
       const seat=this.slots.get(client.sessionId)
-      if (seat!==undefined && this.canPlay && sim.spar?.fighters[seat].body.isEnabled()) sim.spar.act(seat,action)
+      if (seat===undefined || !this.canPlay || !sim.spar?.fighters[seat].body.isEnabled()) return
+      const action=typeof input==='string' ? input : input?.action
+      if (action!=='push' && action!=='lift' && action!=='strike') return
+      if (this.privateSpar && (typeof input==='string' || !this.acceptInput(seat,input))) return
+      sim.spar.act(seat,action)
     })
     this.onMessage('drop', () => { if (!this.privateSpar) sim.reset() })
     this.onMessage('practice', (_, seat:unknown) => {
       if (!this.privateSpar && !sim.spar && (seat===0 || seat===1) && seat!==sim.seat && sim.settled) sim.reset(seat)
     })
-    this.onMessage('grab', (client,input:GrabInput)=>{
+    this.onMessage('grab', (client,input:GrabInput|GrabCommand)=>{
       const seat=this.slots.get(client.sessionId)
-      if (seat!==undefined && this.canPlay) sim.grab(seat,input)
+      if (seat===undefined || !this.canPlay || !input) return
+      if (this.privateSpar && (!sim.spar?.fighters[seat].body.isEnabled() ||
+          (input.intent!=='grip' && input.intent!=='throw') ||
+          !Number.isFinite(input.yaw) || !Number.isFinite(input.pitch) ||
+          !('sequence' in input) || !this.acceptInput(seat,input))) return
+      sim.grab(seat,input)
     })
     this.onMessage('toy', (_, action:ToyAction) => !this.privateSpar && !sim.spar && sim.props.use(action))
-    this.onMessage('drive', (client, input: Drive) => {
+    this.onMessage('drive', (client, input: Drive | MoveCommand) => {
       if (!this.canPlay || !Number.isFinite(input?.x) || !Number.isFinite(input?.z)) return
       if (sim.spar) {
         const seat=this.slots.get(client.sessionId)
-        if (seat!==undefined && sim.spar.fighters[seat].body.isEnabled()) sim.spar.drive(seat,input)
+        if (seat===undefined || !sim.spar.fighters[seat].body.isEnabled()) return
+        if (this.privateSpar && (!('sequence' in input) || !this.acceptInput(seat,input))) return
+        sim.spar.drive(seat,input)
         return
       }
       // The lab shares a single toy. A spectator's idle input must not stop its driver.
@@ -159,8 +171,9 @@ export class DropRoom extends Room {
             const body=sim.spar.fighters[seat].body
             const nearby=!f.active || canLift || ['held','escape','carry','roll','thrown'].includes(f.motion)
               ? null : sim.props.near(body)
-            client.send('snapshot',{...snapshot,duel:{...duel,canLift},seat,x:f.x,z:f.z,height:f.y,
-              settled:f.grounded,nearby,held:f.held})
+            const inputAck=this.privateSpar ? this.inputAcks.get(seat) ?? 0 : undefined
+            client.send('snapshot',{...snapshot,inputAck,duel:{...duel,canLift},seat,x:f.x,z:f.z,height:f.y,
+              settled:f.grounded,nearby,held:f.held,riding:sim.spar.fighters[seat].riding})
           }
         }
       }
@@ -192,6 +205,7 @@ export class DropRoom extends Room {
     const seat = this.slots.get(client.sessionId)
     if (!this.privateSpar || seat === undefined) return
     this.reconnecting.delete(seat)
+    this.inputAcks.delete(seat)
     this.host ??= seat
     this.advanceRound()
   }
@@ -203,6 +217,7 @@ export class DropRoom extends Room {
     this.slots.delete(client.sessionId)
     if (!this.privateSpar) return
     this.reconnecting.delete(seat)
+    this.inputAcks.delete(seat)
     if (this.host === seat) {
       this.host = [...this.slots.values()].find(candidate => !this.reconnecting.has(candidate)) ?? null
     }
@@ -227,6 +242,13 @@ export class DropRoom extends Room {
 
   private get occupied() {
     return [...this.slots.values()].sort((a,b)=>a-b)
+  }
+
+  private acceptInput(seat:number, input:InputStamp) {
+    if (input.drop!==this.simulation.drop || !Number.isSafeInteger(input.sequence) ||
+        input.sequence<=(this.inputAcks.get(seat) ?? 0)) return false
+    this.inputAcks.set(seat,input.sequence)
+    return true
   }
 
   private get allReady() {

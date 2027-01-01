@@ -30,7 +30,7 @@ Each row is a small, independently demonstrable change. Keep a first pass plain 
 | [x] | 05 | 04 | Add the shared jump and empty-hand shove. Resolve contacts and falls on the server. | One press gives one impulse. Two last falls on one step draw. A fall releases input. |
 | [x] | 06 | 05 | Add Classic results, stars, next round, first to three and same-code rematch. | Repeated result messages never award an extra star. Rematch clears scores and keeps seats. |
 | [x] | 07 | 06 | Add neutral input, disconnect release, 15-second reservation, resume and host transfer. | Disconnect during a fall, rejoin once, then expire on a second run. No duplicate player or disconnect-only win. |
-| [ ] | 08 | 07 | Test a real phone and PC on different connections. Add input acknowledgement, modest local prediction and remote interpolation. | Run five rounds at about 150 ms RTT. Compare event logs on both screens and complete [test A](playtest.md#test-a--the-first-two-devices). |
+| [ ] | 08 | 07 | Test a real phone and PC on different connections. Input acknowledgement, bounded local prediction and remote interpolation are implemented for the playtest. | Run five rounds at about 150 ms RTT. Compare event logs on both screens and complete [test A](playtest.md#test-a--the-first-two-devices). |
 
 **Stop and assess after 08.** If the two friends disagree about the fall, check input delay, camera obstruction and impact cues first. Keep the floor small until the two-device match feels fair.
 

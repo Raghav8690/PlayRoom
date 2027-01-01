@@ -27,6 +27,12 @@ Open [the local arena](http://127.0.0.1:5190/) in a WebGL 2 browser. Use this ex
 
 These invites use the local arena address. Use tabs on the same machine for this phase. Hosted cross-device play is a later milestone.
 
+### LAN playtest
+
+Run `npm run roughhouse -- --host <your-PC-LAN-IPv4>` on a trusted network. Open the printed address with `?net=1` on the host PC, create a private room, and open its invite on a phone connected to the same network. The launcher serves the browser and proxies the room socket through port 5190. The room process stays on loopback. Use drag to look if pointer lock is unavailable.
+
+The network view inside **How to play** displays round-trip time and exports a playtest log. Compare the end-of-round records from both devices using [Test A](../../docs/roughhouse/playtest.md#test-a--the-first-two-devices).
+
 ### Course and sparring controls
 
 1. Press **L** to lock the pointer. Move the mouse freely to look around and scroll to zoom. Press **L** again or **Esc** to release. Dragging works on touch and when pointer lock is unavailable.

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
-import type {DropSnapshot,FighterPose} from '../../../shared/roughhouse/drop'
+import type {DropSnapshot,FighterPose,MoveCommand} from '../../../shared/roughhouse/drop'
+import {LocalMovement, SnapshotBuffer} from './network'
 import {Shapes} from './shapes'
 import {attractions, course, goldenStar, playground} from './playground'
 import {addToys} from './toys'
@@ -378,6 +379,10 @@ export function mountArena(host: HTMLElement, input: Input) {
   scene.add(shadow,secondShadow)
   let previous: DropSnapshot | undefined
   let current: DropSnapshot | undefined
+  const buffer=new SnapshotBuffer()
+  const movement=new LocalMovement()
+  const predicted=new T.Vector3(), serverPosition=new T.Vector3(), predictionRay=new T.Ray()
+  let snapLocal=true, lastFrame=0
   const displayed=new T.Vector3(seats[0].x,.7,0)
   const from=displayed.clone()
   const target=displayed.clone()
@@ -462,7 +467,27 @@ export function mountArena(host: HTMLElement, input: Input) {
     frame=0
     const now=performance.now()
     const t=T.MathUtils.clamp((now-received)*.015,0,1)
-    displayed.lerpVectors(from,target,t)
+    const net=current?.lobby?.phase==='playing' && !current.lobby.suspended ? buffer.blend(now) : undefined
+    const local=net && current?.duel?.fighters[current.seat]
+    if (local && current) {
+      serverPosition.set(local.x,local.y,local.z)
+      const next=movement.predict(local,received,now)
+      predicted.set(next.x,next.y,next.z)
+      const distance=serverPosition.distanceTo(predicted)
+      if (current.riding || reduced.matches || local.motion!=='idle') predicted.copy(serverPosition)
+      else if (distance>.001) {
+        predictionRay.origin.copy(serverPosition)
+        predictionRay.direction.subVectors(predicted,serverPosition).normalize()
+        if (boxes.some(box=>!!predictionRay.intersectBox(box,hit) && hit.distanceTo(serverPosition)<distance+.18)) {
+          predicted.copy(serverPosition)
+        }
+      }
+      if (snapLocal || !local.active || local.motion!=='idle' || displayed.distanceTo(predicted)>.85) {
+        displayed.copy(predicted)
+      } else displayed.lerp(predicted,1-Math.exp(-Math.min(50,now-lastFrame)/33))
+      snapLocal=false
+    } else displayed.lerpVectors(from,target,t)
+    lastFrame=now
     const feet=displayed.y-.7
     const settle=(now-lastLanding)/340
     const squash=reduced.matches || settle>=1 || settle<0 ? 0 : Math.sin(settle*tau)*(1-settle)*.13
@@ -480,8 +505,11 @@ export function mountArena(host: HTMLElement, input: Input) {
       if (current.duel) {
         for (const [i,b] of current.duel.fighters.entries()) {
           if (!b.active) continue
-          const a=previous?.duel?.fighters[i] ?? b
-          pair[i].fight(a,b,t,now,reduced.matches)
+          const remote=net && i!==current.seat ? net.after.duel?.fighters[i] : undefined
+          const older=remote?.active ? net?.before.duel?.fighters[i] : undefined
+          if (remote?.active) pair[i].fight(older?.active ? older : remote,remote,net!.t,now,reduced.matches)
+          else pair[i].fight(previous?.duel?.fighters[i] ?? b,b,t,now,reduced.matches)
+          if (local && i===current.seat) pair[i].figure.position.set(displayed.x,feet,displayed.z)
           pair[i].badge.visible=orbit.pitch<1 && (i===current.seat || !current.duel.close || current.duel.grip>0)
         }
       } else {
@@ -514,13 +542,33 @@ export function mountArena(host: HTMLElement, input: Input) {
     shadow.scale.setScalar(1+feet*.17)
     aim()
     renderer.render(scene,camera)
-    if (t<1 || settle<1) draw()
+    if (t<1 || settle<1 || (net && now-received<160)) draw()
     else if (!reduced.matches && current && !current.duel) idleFrame=window.setTimeout(draw,45)
   }
   return {
     controller,
+    move(command:MoveCommand) {
+      movement.send(command,performance.now())
+      draw()
+    },
+    resetNetwork() {
+      movement.clear()
+      buffer.clear()
+      snapLocal=true
+    },
     update(next:DropSnapshot) {
       if (current && next.tick<=current.tick) return
+      if (next.lobby) {
+        const prior=current?.duel?.fighters[current.seat], local=next.duel?.fighters[next.seat]
+        if (next.drop!==current?.drop || next.lobby.phase!==current.lobby?.phase ||
+            next.lobby.suspended!==current.lobby?.suspended || prior?.active!==local?.active ||
+            (prior?.motion!==local?.motion && local?.motion!=='idle')) {
+          movement.clear()
+          snapLocal=true
+        }
+        movement.acknowledge(next.inputAck ?? 0)
+        buffer.push(next,performance.now())
+      }
       for (const [i, fighter] of (next.duel?.fighters ?? []).entries()) {
         if (fighter.active || i===next.seat) avatarAt(i)
         if (pair[i]) pair[i].figure.visible=fighter.active

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {setTimeout as delay} from 'node:timers/promises'
+import {connect, createServer} from 'node:net'
+import {once} from 'node:events'
 import {matchMaker} from '@colyseus/core'
 import {Client, CloseCode} from '@colyseus/sdk'
 import {DropWorld, physicsReady, tickRate} from '../dist/physics.js'
@@ -548,13 +550,29 @@ test('the same grab and throw intents handle toys and opponents in Spar',async t
   assert.equal(b.motion,'thrown')
 })
 
-test('private fighters share positions and results, then rematch with the same seats', {timeout: 35000}, async t => {
+test('private fighters agree across 150 ms RTT, reject duplicate input and rematch with the same seats', {timeout: 45000}, async t => {
   const server = await startServer(0)
-  const url = 'http://127.0.0.1:' + server.transport.server.address().port
+  const port = server.transport.server.address().port
+  const url = 'http://127.0.0.1:' + port
+  const sockets = new Set()
+  const slowLink = createServer(lower=>{
+    const upper=connect(port,'127.0.0.1')
+    for (const [source,target] of [[lower,upper],[upper,lower]]) {
+      sockets.add(source)
+      source.setNoDelay(true)
+      source.on('close',()=>sockets.delete(source))
+      source.on('error',()=>target.destroy())
+      source.on('data',data=>setTimeout(()=>{if (!target.destroyed) target.write(data)},75))
+      source.on('end',()=>setTimeout(()=>target.end(),75))
+    }
+  }).listen(0,'127.0.0.1')
+  await once(slowLink,'listening')
   const host = await new Client(url).create('private_spar')
-  const friend = await new Client(url).joinById(host.roomId)
+  const friend = await new Client('http://127.0.0.1:'+slowLink.address().port).joinById(host.roomId)
   t.after(async () => {
     await Promise.all([host.leave(), friend.leave()])
+    for (const socket of sockets) socket.destroy()
+    await new Promise(resolve=>slowLink.close(resolve))
     await server.gracefullyShutdown(false)
   })
   let left, right
@@ -577,19 +595,35 @@ test('private fighters share positions and results, then rematch with the same s
   await until(playing, 'both ready and countdown completed')
   assert.equal(left.seat, 0)
   assert.equal(right.seat, 1)
+  const rtt = await new Promise(resolve=>friend.ping(resolve))
+  assert.ok(rtt>=135 && rtt<500,`simulated round trip was ${rtt} ms`)
 
-  const initial = left.x
-  host.send('drive', {x: -1, z: 0, jump: false})
-  await until(() => left.x < initial - .15, 'host movement')
-  host.send('drive', {x: 0, z: 0, jump: false})
+  const initial = right.x
+  const drive = (sequence,x,jump=false,drop=right.drop)=>friend.send('drive',{sequence,drop,x,z:0,jump})
+  drive(1,1,false,right.drop-1)
+  await delay(350)
+  assert.equal(right.inputAck,0)
+  assert.ok(Math.abs(right.x-initial)<.02)
+  drive(1,1)
+  await until(() => right.x > initial + .15 && right.inputAck===1, 'delayed client movement acknowledged')
+  assert.equal(left.inputAck,0,'acknowledgements are per seat')
+  drive(2,0)
   await delay(500)
-  await until(() => friendPoses.has(left.tick), 'both clients sampled the same tick')
-  assert.deepEqual(hostPoses.get(left.tick), friendPoses.get(left.tick))
-  host.send('drive', {x: 0, z: 0, jump: true})
-  await until(() => left.height > 1.2, 'one jump reaches its apex')
-  await until(() => left.settled, 'jump landed')
-  await delay(200)
-  assert.ok(left.settled, 'held movement packets do not repeat a jump')
+  assert.deepEqual(hostPoses.get(right.tick), friendPoses.get(right.tick))
+  drive(3,0,true)
+  await until(() => right.height > 1.2 && right.inputAck===3, 'one jump reaches its apex')
+  await until(() => right.settled, 'jump landed')
+  drive(3,0,true)
+  await delay(350)
+  assert.equal(right.inputAck,3)
+  assert.ok(right.settled, 'a duplicated jump cannot fire after landing')
+  const strike = {action:'strike',sequence:4,drop:right.drop}
+  friend.send('fight',strike)
+  await until(() => right.inputAck===4 && right.duel.fighters[1].nextStrike==='kick', 'strike acknowledged')
+  await until(() => right.duel.fighters[1].cooldown===0, 'strike recovered')
+  friend.send('fight',strike)
+  await delay(350)
+  assert.equal(right.duel.fighters[1].nextStrike,'kick','a retransmitted strike cannot start a second attack')
 
   // Place both bodies below the edge before one physics tick to exercise the draw.
   const fall = seat => {

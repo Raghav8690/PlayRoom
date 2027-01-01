@@ -2,7 +2,7 @@ import {useEffect, useRef, useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Client, type Room} from '@colyseus/sdk'
 import {GameDialog} from '../../GameDialog'
-import type {DropSnapshot} from '../../../shared/roughhouse/drop'
+import type {DropSnapshot, FightAction, GrabInput} from '../../../shared/roughhouse/drop'
 import {mountArena} from './scene'
 import type {MouseMode} from './controls'
 import {prizes} from '../../../services/roughhouse/src/course'
@@ -16,6 +16,10 @@ type Status = 'Connecting' | 'Live' | 'Reconnecting' | 'Offline' | 'No WebGL'
 type Controller = ReturnType<typeof mountArena>['controller']
 type Destination = {kind: 'practice' | 'create'} | {kind: 'join', code: string}
 const roomCode = /^RH-[0-9A-F]{10}$/
+type NetworkRecord = {
+  tick:number; drop:number; phase:string; seat:number; ack:number
+  active:number[]; score:number[]; result:number|'draw'|null; rtt:number|null
+}
 
 function readResumeToken(code:string) {
   try { return sessionStorage.getItem('roughhouse:resume:'+code) } catch { return null }
@@ -79,6 +83,9 @@ function Lab() {
   const [copied, setCopied] = useState('')
   const control = useRef<Controller | null>(null)
   const [mode, setMode] = useState<MouseMode>('free')
+  const showNetwork = useRef(new URLSearchParams(window.location.search).get('net')==='1').current
+  const [rtt, setRtt] = useState<number>()
+  const networkLog = useRef<NetworkRecord[]>([])
   const count = prizes.filter((_, i) => (sample?.stars ?? 0) & (1 << i)).length
   const complete = count === prizes.length
   const locked = mode === 'locked'
@@ -122,18 +129,43 @@ function Lab() {
     let active = true
     let wasPlaying = false
     let joined: Room | undefined
+    let latest: DropSnapshot | undefined
+    let sequence = 0
+    let measuredRtt: number | null = null
+    let loggedState = ''
+    let pingTimer: number | undefined
     let arena: ReturnType<typeof mountArena>
     setSample(undefined)
     setMode('free')
     setStatus('Connecting')
+    setRtt(undefined)
+    networkLog.current = []
+    function sendAction(kind:'grab'|'fight', payload:GrabInput|{action:FightAction}) {
+      const room=connection.current
+      if (!room) return
+      if (!latest?.lobby) {
+        if (destination.current.kind==='practice') room.send(kind,'action' in payload ? payload.action : payload)
+      } else if (latest.lobby.phase==='playing' && latest.duel?.fighters[latest.seat]?.active) {
+        room.send(kind,{...payload,sequence:++sequence,drop:latest.drop})
+      }
+    }
     try {
       arena = mountArena(host.current!, {
         mouseMode: setMode,
-        grab: (intent,yaw,pitch) => connection.current?.send('grab',{intent,yaw,pitch}),
-        fight: action => {
-          connection.current?.send('fight',action)
+        grab: (intent,yaw,pitch) => sendAction('grab',{intent,yaw,pitch}),
+        fight: action => sendAction('fight',{action}),
+        drive: value => {
+          const room=connection.current
+          if (!room) return
+          if (!latest?.lobby) {
+            if (destination.current.kind==='practice') room.send('drive',value)
+            return
+          }
+          if (latest.lobby.phase!=='playing' || latest.duel?.fighters[latest.seat]?.active===false) return
+          const command={...value,sequence:++sequence,drop:latest.drop}
+          if (!latest.lobby.suspended) arena.move(command)
+          room.send('drive',command)
         },
-        drive: value => connection.current?.send('drive', value),
         restart: () => connection.current?.send('drop')
       })
       control.current = arena.controller
@@ -144,7 +176,7 @@ function Lab() {
     }
     const connect = async () => {
       const target = destination.current
-      const client = new Client('http://127.0.0.1:2567')
+      const client = new Client(new URL('/roughhouse-room',window.location.origin).href)
       if (target.kind === 'join' && !roomCode.test(target.code)) throw new Error('Invalid room code')
       let room: Room
       if (target.kind === 'join') {
@@ -169,9 +201,32 @@ function Lab() {
       }
       connection.current = room
       room.reconnection.minUptime = 0
+      if (showNetwork) {
+        pingTimer=window.setInterval(()=>{
+          if (!active || connection.current!==room) return
+          room.ping(ms=>{
+            if (!active) return
+            measuredRtt=Math.round(ms)
+            setRtt(measuredRtt)
+          })
+        },2000)
+      }
       let resumeToken: string | undefined
       room.onMessage<DropSnapshot>('snapshot', next => {
         if (!active) return
+        latest = next
+        if (showNetwork && next.lobby && next.duel) {
+          const lobby=next.lobby
+          const fighters=next.duel.fighters.flatMap((f,i)=>f.active?[i+1]:[])
+          const key=JSON.stringify([next.drop,lobby.phase,fighters,lobby.score,lobby.result,lobby.reconnecting])
+          if (key!==loggedState) {
+            loggedState=key
+            networkLog.current.push({tick:next.tick,drop:next.drop,phase:lobby.phase,seat:next.seat+1,
+              ack:next.inputAck ?? 0,active:fighters,score:[...lobby.score],
+              result:typeof lobby.result==='number' ? lobby.result+1 : lobby.result,rtt:measuredRtt})
+            if (networkLog.current.length>120) networkLog.current.shift()
+          }
+        }
         if (next.lobby && resumeToken !== room.reconnectionToken) {
           resumeToken = room.reconnectionToken
           saveResumeToken(room.roomId, resumeToken)
@@ -190,6 +245,9 @@ function Lab() {
         if (active) {
           connection.current = null
           arena.controller.clear()
+          arena.resetNetwork()
+          latest = undefined
+          sequence = 0
           setStatus('Reconnecting')
         }
       })
@@ -206,6 +264,7 @@ function Lab() {
     void connect().catch(() => { if (active) setStatus('Offline') })
     const leave = () => {
       active = false
+      window.clearInterval(pingTimer)
       void joined?.leave()
       connection.current = null
       control.current = null
@@ -217,7 +276,7 @@ function Lab() {
       window.removeEventListener('pagehide', hide)
       leave()
     }
-  }, [attempt])
+  }, [attempt,showNetwork])
 
   return <main className={duel ? "sparring" : ""}>
     <div ref={host} className="world" aria-label="Candy playground obstacle course"/>
@@ -277,6 +336,14 @@ function Lab() {
         </span>
         <GameDialog title="How to play" triggerClass="help" trigger="How to play" onOpen={()=>control.current?.clear()}>
           <p>Choose <b>Private room</b> and invite up to seven friends on this playtest server. Everyone selects <b>Ready</b>, or you can ready up alone to face a bot. Move and attack when the countdown ends. The last fighter on the arena earns a star. If the last fighters fall together, nobody scores. First to three stars wins. Everyone can choose the next round or a rematch from the result screen.</p>
+          {showNetwork && <p>Round-trip time {rtt===undefined ? '—' : rtt+' ms'}. <button onClick={()=>{
+            const url=URL.createObjectURL(new Blob([JSON.stringify(networkLog.current,null,2)],{type:'application/json'}))
+            const link=document.createElement('a')
+            link.href=url
+            link.download='roughhouse-network.json'
+            link.click()
+            window.setTimeout(()=>URL.revokeObjectURL(url),1000)
+          }}>Download playtest log</button></p>}
           <p><b>Spar</b> against a bot or open a second tab to fight a friend. Each tab gets its own fighter. Switching modes restarts both players.</p>
           <ol>
             <li>Run towards your opponent. When you see <b>In reach</b>, press <b>Q</b> or tap <b>Push</b> to shove. A running start adds force. A missed push needs time to recover.</li>
@@ -374,11 +441,11 @@ function Lab() {
         {locked ? 'Unlock mouse' : 'Lock mouse'} <kbd>L</kbd>
       </button>
       {duel && !lifting && !lifted && <button className="strike" disabled={!online || busy}
-        onClick={e=>{e.currentTarget.blur();connection.current?.send('fight','strike')}}>
+        onClick={e=>{e.currentTarget.blur();control.current?.fight('strike')}}>
         {me?.nextStrike==='kick'?'Kick':'Punch'} <kbd>Shift</kbd>
       </button>}
       {duel && !lifting && !carrying && <button className="throw" disabled={!online || busy || (lifted && duel.secure)}
-        onClick={e=>{e.currentTarget.blur();connection.current?.send('fight','push')}}>
+        onClick={e=>{e.currentTarget.blur();control.current?.fight('push')}}>
         Push <kbd>Q</kbd>
       </button>}
       <button className="pick" disabled={!online || !canGrab || (lifting && !duel?.raised)}

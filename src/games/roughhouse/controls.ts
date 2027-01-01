@@ -141,7 +141,7 @@ export function controls(canvas: HTMLCanvasElement, draw: () => void, input: Inp
   window.addEventListener('keyup', e => { if (held.delete(e.code)) send() }, {signal})
 
   return {
-    orbit, toggle, clear, stick, use,
+    orbit, toggle, clear, stick, use, fight: input.fight,
     jump: () => send(true),
     dispose() {
       clear()

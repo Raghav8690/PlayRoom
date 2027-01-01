@@ -305,7 +305,11 @@ export class Spar {
   snapshot(bot:boolean, seat=0) {
     const age=this.carrier<0 || (seat!==this.carrier && seat!==this.carried) ? -1 : this.tick-this.fighters[this.carrier].since
     return {bot,secure:age>=0 && age<secureTicks,raised:age>=raiseTicks,grip:age<0 ? 0 : Math.max(0,this.grip),close:this.opponent(seat,true)!==undefined,opponent:this.opponent(seat),
-      fighters:this.fighters.map(f=>({...f.body.translation(),grounded:f.grounded,
-        yaw:f.yaw,active:f.body.isEnabled(),held:this.toys.heldBy(f.body),nextStrike:f.nextStrike,motion:f.motion,age:this.tick-f.since,cooldown:Math.max(0,f.ready-this.tick)}))}
+      fighters:this.fighters.map(f=>{
+        const velocity=f.body.linvel()
+        return {...f.body.translation(),grounded:f.grounded,vx:velocity.x,vy:velocity.y,vz:velocity.z,
+          yaw:f.yaw,active:f.body.isEnabled(),held:this.toys.heldBy(f.body),nextStrike:f.nextStrike,
+          motion:f.motion,age:this.tick-f.since,cooldown:Math.max(0,f.ready-this.tick)}
+      })}
   }
 }
