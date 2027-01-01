@@ -8,6 +8,7 @@ export const browserOrigin = 'http://127.0.0.1:5190'
 const activeCodes = new Set<string>()
 const countdownTicks = tickRate * 3
 const winningScore = 3
+const reservationSeconds = 15
 
 // Allow the local browser harness and the origin-less Node test clients.
 export function allowed(headers: Headers) {
@@ -28,12 +29,18 @@ export class DropRoom extends Room {
   private round = 1
   private score = roomSeats.map(() => 0)
   private result: NonNullable<DropSnapshot['lobby']>['result'] = null
+  private departureEndedRound = false
+  private reconnecting = new Set<number>()
+  private host: number | null = null
 
   onJoin(client:Client) {
     const occupied = this.occupied
     const seat = roomSeats.findIndex((_, i) => !occupied.includes(i))
     this.slots.set(client.sessionId, seat)
-    if (this.privateSpar) this.resetRoster()
+    if (this.privateSpar) {
+      this.host ??= seat
+      this.resetRoster()
+    }
   }
 
   static async onAuth(_token: string, _options: unknown, context: AuthContext) {
@@ -61,14 +68,12 @@ export class DropRoom extends Room {
       const seat = this.slots.get(client.sessionId)
       if (!this.privateSpar || this.result === null || seat === undefined || roundDrop !== sim.drop) return
       this.readySeats[seat] = true
-      if (!this.allReady) return
-      if (this.matchOver) {
-        this.score.fill(0)
-        this.round = 1
-      } else this.round++
-      // All humans already opted in. Keep them ready for the next countdown.
-      this.result = this.startsAt = this.startedAt = null
-      sim.reset()
+      this.advanceRound()
+    })
+    this.onMessage('lobby', client => {
+      if (!this.privateSpar || this.result === null || this.slots.get(client.sessionId) !== this.host) return
+      this.resetRoster()
+      void this.unlock()
     })
     this.onMessage('spar', (_,enabled:unknown)=>{
       if (!this.privateSpar && typeof enabled==='boolean') sim.setSpar(enabled)
@@ -100,7 +105,7 @@ export class DropRoom extends Room {
     })
     this.setFixedTimestep(() => {
       sim.bot = this.privateSpar
-        ? (this.canPlay ? this.botSeat : -1)
+        ? (this.canPlay && this.hasQuorum ? this.botSeat : -1)
         : (this.slots.size === 1 ? this.botSeat : -1)
       if (this.result === null) sim.step()
       if (this.privateSpar) {
@@ -113,15 +118,13 @@ export class DropRoom extends Room {
           }
         }
         if (this.canPlay && sim.spar) {
+          if (!this.hasQuorum && this.startedAt !== null) this.startedAt++
           sim.fallenFighters.forEach((fallen, seat) => {
             if (fallen) sim.spar!.eliminate(seat, sim.tick)
           })
-          const survivors = sim.spar.fighters.flatMap((fighter, seat) => fighter.body.isEnabled() ? [seat] : [])
-          if (survivors.length <= 1) {
-            this.result = survivors.length ? survivors[0] : 'draw'
-            if (survivors.length) this.score[survivors[0]]++
-            this.readySeats.fill(false)
-            for (const seat of this.slots.values()) sim.spar.releaseInput(seat)
+          const survivors = this.survivors
+          if (this.hasQuorum && survivors.length <= 1) {
+            this.finishRound(survivors.length && !this.departureEndedRound ? survivors[0] : 'draw')
           }
         }
       }
@@ -138,6 +141,8 @@ export class DropRoom extends Room {
           code: this.roomId,
           ready: this.readySeats,
           occupied: this.occupied, capacity: this.maxClients,
+          host: this.host, reconnecting: [...this.reconnecting],
+          suspended: this.reconnecting.size > 0 && !this.hasQuorum,
           phase: this.result !== null ? 'result' : this.startedAt !== null ? 'playing'
             : this.startsAt !== null ? 'countdown' : 'waiting',
           countdown: this.startsAt === null ? 0 : Math.max(0, Math.ceil((this.startsAt - sim.tick) / tickRate)),
@@ -166,22 +171,58 @@ export class DropRoom extends Room {
   }
 
   async onDrop(client: Client) {
-    if (this.privateSpar) return
     this.stop(client)
+    const seat = this.slots.get(client.sessionId)
+    if (this.privateSpar && seat !== undefined) {
+      this.reconnecting.add(seat)
+      this.simulation.spar?.releasePossessions(seat, this.simulation.tick)
+      if (this.startedAt === null) {
+        this.readySeats[seat] = false
+        this.startsAt = null
+      }
+    }
     try {
-      await this.allowReconnection(client, 15)
+      await this.allowReconnection(client, reservationSeconds)
     } catch {
-      this.slots.delete(client.sessionId)
+      // Colyseus invokes onLeave if the reservation expires.
     }
   }
 
+  onReconnect(client: Client) {
+    const seat = this.slots.get(client.sessionId)
+    if (!this.privateSpar || seat === undefined) return
+    this.reconnecting.delete(seat)
+    this.host ??= seat
+    this.advanceRound()
+  }
+
   onLeave(client: Client) {
+    const seat = this.slots.get(client.sessionId)
+    if (seat === undefined) return
     this.stop(client)
     this.slots.delete(client.sessionId)
-    if (this.privateSpar) {
+    if (!this.privateSpar) return
+    this.reconnecting.delete(seat)
+    if (this.host === seat) {
+      this.host = [...this.slots.values()].find(candidate => !this.reconnecting.has(candidate)) ?? null
+    }
+    const completedMatch = this.matchOver
+    const previousSurvivors = this.survivors.length
+    this.readySeats[seat] = false
+    this.score[seat] = 0
+    this.simulation.spar?.eliminate(seat, this.simulation.tick)
+    const connected = this.slots.size - this.reconnecting.size
+    if (this.slots.size < 2 || (connected < 2 && !this.reconnecting.size) ||
+        (this.startedAt === null && this.result === null) ||
+        (completedMatch && this.result === seat)) {
       this.resetRoster()
       void this.unlock()
+      return
     }
+    this.simulation.setRoomFighters(this.fighterSeats, false)
+    // Once the room has quorum, a round ended by a departure resolves without a star.
+    if (this.canPlay && previousSurvivors > 1 && this.survivors.length <= 1) this.departureEndedRound = true
+    this.advanceRound()
   }
 
   private get occupied() {
@@ -189,21 +230,53 @@ export class DropRoom extends Room {
   }
 
   private get allReady() {
-    return this.slots.size > 0 && this.occupied.every(seat => this.readySeats[seat])
+    return this.slots.size > 0 && !this.reconnecting.size && this.occupied.every(seat => this.readySeats[seat])
+  }
+
+  private get hasQuorum() {
+    return this.slots.size - this.reconnecting.size >= (this.slots.size === 1 ? 1 : 2)
+  }
+
+  private get survivors() {
+    return this.simulation.spar?.fighters.flatMap((fighter, seat) => fighter.body.isEnabled() ? [seat] : []) ?? []
   }
 
   private get botSeat() {
     return this.slots.size === 1 ? (this.occupied[0] === 0 ? 1 : 0) : -1
   }
 
-  private resetRoster() {
+  private get fighterSeats() {
     const seats = this.occupied
     if (this.botSeat >= 0) seats.push(this.botSeat)
+    return seats
+  }
+
+  private resetRoster() {
     this.readySeats.fill(false)
     this.score.fill(0)
     this.round = 1
+    this.departureEndedRound = false
     this.result = this.startsAt = this.startedAt = null
-    this.simulation.setRoomFighters(seats)
+    this.simulation.setRoomFighters(this.fighterSeats)
+  }
+
+  private finishRound(result: NonNullable<typeof this.result>) {
+    this.result = result
+    this.departureEndedRound = false
+    if (result !== 'draw') this.score[result]++
+    this.readySeats.fill(false)
+    for (const seat of this.slots.values()) this.simulation.spar?.releaseInput(seat)
+  }
+
+  private advanceRound() {
+    if (this.result === null || !this.allReady) return
+    if (this.matchOver) {
+      this.score.fill(0)
+      this.round = 1
+    } else this.round++
+    // All humans already opted in. Keep them ready for the next countdown.
+    this.result = this.startsAt = this.startedAt = null
+    this.simulation.reset()
   }
 
   private get canPlay() {

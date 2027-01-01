@@ -7,6 +7,9 @@ export type DropSnapshot = {
     ready: boolean[]
     occupied: number[]
     capacity: number
+    host: number | null
+    reconnecting: number[]
+    suspended: boolean
     phase: 'waiting' | 'countdown' | 'playing' | 'result'
     countdown: number
     elapsedSeconds: number

@@ -76,9 +76,9 @@ export class DropWorld {
     return this.spar?.fighters.map(fighter => fighter.body.isEnabled() && fighter.body.translation().y < -3) ?? []
   }
 
-  setRoomFighters(seats: number[]) {
+  setRoomFighters(seats: number[], reset = true) {
     this.activeSeats = new Set(seats)
-    if (this.spar) this.reset()
+    if (reset && this.spar) this.reset()
   }
 
   drive(x: number, z: number, jump: boolean) {

@@ -17,6 +17,20 @@ type Controller = ReturnType<typeof mountArena>['controller']
 type Destination = {kind: 'practice' | 'create'} | {kind: 'join', code: string}
 const roomCode = /^RH-[0-9A-F]{10}$/
 
+function readResumeToken(code:string) {
+  try { return sessionStorage.getItem('roughhouse:resume:'+code) } catch { return null }
+}
+
+function saveResumeToken(code:string, token?:string) {
+  try {
+    const key = 'roughhouse:resume:'+code
+    if (token) sessionStorage.setItem(key, token)
+    else sessionStorage.removeItem(key)
+  } catch {
+    // The SDK can still reconnect the open tab without storage.
+  }
+}
+
 function inviteURL(code: string) {
   const url = new URL(window.location.href)
   url.searchParams.set('room', code)
@@ -91,6 +105,8 @@ function Lab() {
 
   function switchRoom(next: Destination) {
     control.current?.clear()
+    const previous = destination.current
+    if (previous.kind === 'join') saveResumeToken(previous.code)
     destination.current = next
     const url = new URL(window.location.href)
     url.searchParams.delete('room')
@@ -105,6 +121,7 @@ function Lab() {
   useEffect(() => {
     let active = true
     let wasPlaying = false
+    let joined: Room | undefined
     let arena: ReturnType<typeof mountArena>
     setSample(undefined)
     setMode('free')
@@ -129,17 +146,36 @@ function Lab() {
       const target = destination.current
       const client = new Client('http://127.0.0.1:2567')
       if (target.kind === 'join' && !roomCode.test(target.code)) throw new Error('Invalid room code')
-      const room = await (target.kind === 'join' ? client.joinById(target.code)
-        : target.kind === 'create' ? client.create('private_spar') : client.joinOrCreate('drop_test'))
+      let room: Room
+      if (target.kind === 'join') {
+        const token = readResumeToken(target.code)
+        if (token) {
+          try {
+            room = await client.reconnect(token)
+          } catch {
+            saveResumeToken(target.code)
+            if (!active) return
+            room = await client.joinById(target.code)
+          }
+        } else room = await client.joinById(target.code)
+      } else {
+        room = await (target.kind === 'create' ? client.create('private_spar') : client.joinOrCreate('drop_test'))
+      }
       if (!active) { await room.leave(); return }
+      joined = room
       if (target.kind === 'create') {
         destination.current = {kind:'join', code:room.roomId}
         window.history.replaceState(null, '', inviteURL(room.roomId))
       }
       connection.current = room
       room.reconnection.minUptime = 0
+      let resumeToken: string | undefined
       room.onMessage<DropSnapshot>('snapshot', next => {
         if (!active) return
+        if (next.lobby && resumeToken !== room.reconnectionToken) {
+          resumeToken = room.reconnectionToken
+          saveResumeToken(room.roomId, resumeToken)
+        }
         const playing = next.lobby?.phase === 'playing' && next.duel?.fighters[next.seat]?.active !== false
         if (wasPlaying && !playing) arena.controller.clear()
         wasPlaying = playing
@@ -160,6 +196,7 @@ function Lab() {
       room.onReconnect(() => { if (active) connection.current = room })
       room.onLeave(() => {
         if (active) {
+          if (target.kind !== 'practice') saveResumeToken(room.roomId)
           connection.current = null
           arena.controller.clear()
           setStatus('Offline')
@@ -169,12 +206,12 @@ function Lab() {
     void connect().catch(() => { if (active) setStatus('Offline') })
     const leave = () => {
       active = false
-      void connection.current?.leave()
+      void joined?.leave()
       connection.current = null
       control.current = null
       arena.dispose()
     }
-    const hide = () => { void connection.current?.leave() }
+    const hide = () => { if (destination.current.kind === 'practice') void joined?.leave() }
     window.addEventListener('pagehide', hide)
     return () => {
       window.removeEventListener('pagehide', hide)
@@ -266,6 +303,7 @@ function Lab() {
     </header>
     {lobby && waiting && result === null && online && <section className="problem room-lobby" aria-label="Private room lobby">
       <h2>Private sparring</h2>
+      {lobby.host !== null && <p>Host · {lobby.host === sample!.seat ? 'You' : playerName(lobby.host)}</p>}
       {lobby.round > 1 && <p>Round {lobby.round}</p>}
       <p>Room code <b>{lobby.code}</b></p>
       <input aria-label="Invite link" readOnly value={inviteURL(lobby.code)} onFocus={e=>e.currentTarget.select()}/>
@@ -283,7 +321,8 @@ function Lab() {
         }}>{lobby.ready[sample!.seat] ? 'Unready' : 'Ready'}</button>
       </div>
       <p role="status">{copied}</p>
-      <p role="status">{lobby.phase === 'countdown' ? `Starting in ${lobby.countdown}…`
+      <p role="status">{lobby.reconnecting.length ? 'Waiting for a player to reconnect…'
+        : lobby.phase === 'countdown' ? `Starting in ${lobby.countdown}…`
         : solo ? 'Ready to play a bot, or invite friends'
         : `${lobby.occupied.filter(seat=>lobby.ready[seat]).length}/${lobby.occupied.length} ready`}</p>
       <p>{lobby.occupied.length}/{lobby.capacity} players</p>
@@ -297,15 +336,25 @@ function Lab() {
       <ul className="room-scores" aria-label="Scores">
         {scoreSeats.map(seat=><li key={seat}>{playerName(seat)} <b>{lobby.score[seat]}★</b></li>)}
       </ul>
-      <button disabled={lobby.ready[sample!.seat]}
-        onClick={()=>connection.current?.send('continue', sample!.drop)}>
-        {lobby.ready[sample!.seat] ? 'Waiting for the other players' : lobby.matchOver ? 'Rematch' : 'Next round'}
-      </button>
+      <div className="room-actions">
+        <button disabled={lobby.ready[sample!.seat]}
+          onClick={()=>connection.current?.send('continue', sample!.drop)}>
+          {lobby.ready[sample!.seat] ? 'Waiting for the other players' : lobby.matchOver ? 'Rematch' : 'Next round'}
+        </button>
+        {lobby.host === sample!.seat && <button onClick={()=>connection.current?.send('lobby')}>Return to lobby</button>}
+      </div>
+      {lobby.reconnecting.length > 0 && <p role="status">Waiting for a player to reconnect…</p>}
     </section>}
     {lobby?.phase === 'playing' && <div className="round-clock" aria-label="Round score and elapsed match time">
-      Your score {lobby.score[sample!.seat]}★ ·{' '}
-      {Math.floor(lobby.elapsedSeconds / 60)}:{String(lobby.elapsedSeconds % 60).padStart(2, '0')}
+      {lobby.suspended ? 'Waiting for reconnect…' : <>
+        Your score {lobby.score[sample!.seat]}★ ·{' '}
+        {Math.floor(lobby.elapsedSeconds / 60)}:{String(lobby.elapsedSeconds % 60).padStart(2, '0')}
+      </>}
     </div>}
+    {privateRoom && status === 'Reconnecting' && <section className="problem room-lobby" role="status">
+      <strong>Reconnecting…</strong>
+      <p>Your seat is held for 15 seconds.</p>
+    </section>}
     {failed && <section className="problem" role="alert">
       <strong>{status === 'No WebGL' ? '3D view unavailable' : 'Lost the room'}</strong>
       <p>{status === 'No WebGL' ? 'Enable hardware acceleration in a browser with WebGL 2.'
