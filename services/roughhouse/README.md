@@ -22,9 +22,16 @@ Open [the local arena](http://127.0.0.1:5190/) in a WebGL 2 browser. Use this ex
 2. Choose **Ready** in each tab. If you ready up alone, a bot fills the opponent seat. When everyone is ready, the server starts a three-second countdown. Players can select **Unready** to cancel the countdown. The room closes to new arrivals once the match starts.
 3. Knock other fighters off the arena. Eliminated players can watch the rest of the round. The last fighter standing earns a star. If the last fighters fall on the same simulation step, the round is a draw.
 4. Everyone can choose **Next round** on the result screen. The first fighter to three stars wins. Everyone can choose **Rematch** to clear the score and reuse the room and seats.
-5. If a player leaves, the room returns to the lobby with the same invite. **Leave room** returns you to the course.
+5. If your connection drops, the same tab can recover your seat for 15 seconds. Your fighter releases any grips and toys and can still fall while you reconnect. The server holds the round clock and star awards while too few players are connected.
+6. **Leave room** frees your seat and returns you to the course. When a seat expires or a player leaves, the match continues if enough players remain. Otherwise the room returns to the lobby with the same invite. If the host leaves, the longest tenured connected player becomes host. The host can choose **Return to lobby** on the result screen.
 
-These invites use the local arena address. Use tabs on the same machine for this phase. Reconnection and cross-device hosting are later milestones.
+These invites use the local arena address. Use tabs on the same machine for this phase. Hosted cross-device play is a later milestone.
+
+### LAN playtest
+
+Run `npm run roughhouse -- --host <your-PC-LAN-IPv4>` on a trusted network. Open the printed address with `?net=1` on the host PC, create a private room, and open its invite on a phone connected to the same network. The launcher serves the browser and proxies the room socket through port 5190. The room process stays on loopback. Use drag to look if pointer lock is unavailable.
+
+The network view inside **How to play** displays round-trip time and exports a playtest log. Compare the end-of-round records from both devices using [Test A](../../docs/roughhouse/playtest.md#test-a--the-first-two-devices).
 
 ### Course and sparring controls
 

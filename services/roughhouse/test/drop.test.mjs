@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {setTimeout as delay} from 'node:timers/promises'
+import {connect, createServer} from 'node:net'
+import {once} from 'node:events'
 import {matchMaker} from '@colyseus/core'
 import {Client, CloseCode} from '@colyseus/sdk'
 import {DropWorld, physicsReady, tickRate} from '../dist/physics.js'
@@ -548,13 +550,29 @@ test('the same grab and throw intents handle toys and opponents in Spar',async t
   assert.equal(b.motion,'thrown')
 })
 
-test('private fighters share positions and results, then rematch with the same seats', {timeout: 35000}, async t => {
+test('private fighters agree across 150 ms RTT, reject duplicate input and rematch with the same seats', {timeout: 45000}, async t => {
   const server = await startServer(0)
-  const url = 'http://127.0.0.1:' + server.transport.server.address().port
+  const port = server.transport.server.address().port
+  const url = 'http://127.0.0.1:' + port
+  const sockets = new Set()
+  const slowLink = createServer(lower=>{
+    const upper=connect(port,'127.0.0.1')
+    for (const [source,target] of [[lower,upper],[upper,lower]]) {
+      sockets.add(source)
+      source.setNoDelay(true)
+      source.on('close',()=>sockets.delete(source))
+      source.on('error',()=>target.destroy())
+      source.on('data',data=>setTimeout(()=>{if (!target.destroyed) target.write(data)},75))
+      source.on('end',()=>setTimeout(()=>target.end(),75))
+    }
+  }).listen(0,'127.0.0.1')
+  await once(slowLink,'listening')
   const host = await new Client(url).create('private_spar')
-  const friend = await new Client(url).joinById(host.roomId)
+  const friend = await new Client('http://127.0.0.1:'+slowLink.address().port).joinById(host.roomId)
   t.after(async () => {
     await Promise.all([host.leave(), friend.leave()])
+    for (const socket of sockets) socket.destroy()
+    await new Promise(resolve=>slowLink.close(resolve))
     await server.gracefullyShutdown(false)
   })
   let left, right
@@ -577,19 +595,35 @@ test('private fighters share positions and results, then rematch with the same s
   await until(playing, 'both ready and countdown completed')
   assert.equal(left.seat, 0)
   assert.equal(right.seat, 1)
+  const rtt = await new Promise(resolve=>friend.ping(resolve))
+  assert.ok(rtt>=135 && rtt<500,`simulated round trip was ${rtt} ms`)
 
-  const initial = left.x
-  host.send('drive', {x: -1, z: 0, jump: false})
-  await until(() => left.x < initial - .15, 'host movement')
-  host.send('drive', {x: 0, z: 0, jump: false})
+  const initial = right.x
+  const drive = (sequence,x,jump=false,drop=right.drop)=>friend.send('drive',{sequence,drop,x,z:0,jump})
+  drive(1,1,false,right.drop-1)
+  await delay(350)
+  assert.equal(right.inputAck,0)
+  assert.ok(Math.abs(right.x-initial)<.02)
+  drive(1,1)
+  await until(() => right.x > initial + .15 && right.inputAck===1, 'delayed client movement acknowledged')
+  assert.equal(left.inputAck,0,'acknowledgements are per seat')
+  drive(2,0)
   await delay(500)
-  await until(() => friendPoses.has(left.tick), 'both clients sampled the same tick')
-  assert.deepEqual(hostPoses.get(left.tick), friendPoses.get(left.tick))
-  host.send('drive', {x: 0, z: 0, jump: true})
-  await until(() => left.height > 1.2, 'one jump reaches its apex')
-  await until(() => left.settled, 'jump landed')
-  await delay(200)
-  assert.ok(left.settled, 'held movement packets do not repeat a jump')
+  assert.deepEqual(hostPoses.get(right.tick), friendPoses.get(right.tick))
+  drive(3,0,true)
+  await until(() => right.height > 1.2 && right.inputAck===3, 'one jump reaches its apex')
+  await until(() => right.settled, 'jump landed')
+  drive(3,0,true)
+  await delay(350)
+  assert.equal(right.inputAck,3)
+  assert.ok(right.settled, 'a duplicated jump cannot fire after landing')
+  const strike = {action:'strike',sequence:4,drop:right.drop}
+  friend.send('fight',strike)
+  await until(() => right.inputAck===4 && right.duel.fighters[1].nextStrike==='kick', 'strike acknowledged')
+  await until(() => right.duel.fighters[1].cooldown===0, 'strike recovered')
+  friend.send('fight',strike)
+  await delay(350)
+  assert.equal(right.duel.fighters[1].nextStrike,'kick','a retransmitted strike cannot start a second attack')
 
   // Place both bodies below the edge before one physics tick to exercise the draw.
   const fall = seat => {
@@ -679,4 +713,80 @@ test('private rooms start solo, seat eight people and score only the final elimi
   assert.equal(latest[1].lobby.result, 7)
   assert.equal(latest[1].lobby.score[7], 1)
   for (const sample of latest.slice(1)) assert.deepEqual(sample.lobby, latest[1].lobby)
+})
+
+test('private seats survive a fall during reconnect and transfer the host on expiry', {timeout: 40000}, async t => {
+  const server = await startServer(0)
+  const url = 'http://127.0.0.1:' + server.transport.server.address().port
+  const sdk = new Client(url)
+  let host = await sdk.create('private_spar')
+  const friend = await sdk.joinById(host.roomId)
+  t.after(async () => {
+    await Promise.allSettled([host.leave(), friend.leave()])
+    await server.gracefullyShutdown(false)
+  })
+
+  const initialSession = host.sessionId
+  const code = host.roomId
+  const instance = matchMaker.getLocalRoomById(code)
+  const sim = instance.simulation
+  let hostState, friendState
+  const sampleHost = state => { hostState = state }
+  host.onMessage('snapshot', sampleHost)
+  friend.onMessage('snapshot', state => { friendState = state })
+  const bothPlaying = () => hostState?.lobby.phase === 'playing' && friendState?.lobby.phase === 'playing'
+  host.send('ready', true)
+  friend.send('ready', true)
+  await until(bothPlaying, 'initial round started')
+  assert.equal(friendState.lobby.host, 0)
+
+  const body = sim.spar.fighters[0].body
+  const nearby = sim.props.near(body)
+  assert.notEqual(nearby, null)
+  sim.props.use({id:nearby,action:'pick',yaw:0,pitch:0},body)
+  assert.equal(sim.props.heldBy(body), nearby)
+  sim.spar.drive(0, {x:1,z:0,jump:true})
+  sim.spar.act(0, 'strike')
+
+  const firstToken = host.reconnectionToken
+  host.reconnection.enabled = false
+  host.connection.close(CloseCode.MAY_TRY_RECONNECT, 'test transport drop')
+  await until(() => friendState.lobby.reconnecting.includes(0), 'host seat reserved')
+  assert.equal(friendState.lobby.suspended, true)
+  assert.equal(friendState.lobby.host, 0)
+  assert.deepEqual(friendState.lobby.occupied, [0,1])
+  assert.equal(sim.props.heldBy(body), null)
+  assert.deepEqual(sim.spar.fighters[0].drive, {x:0,z:0,jump:false})
+  body.setTranslation({x:0,y:-3.1,z:0},true)
+  await until(() => !friendState.duel.fighters[0].active, 'gravity eliminates the reserved fighter')
+  assert.equal(friendState.lobby.phase, 'playing')
+  assert.ok(friendState.lobby.score.every(score => score === 0))
+
+  host = await sdk.reconnect(firstToken)
+  host.onMessage('snapshot', sampleHost)
+  assert.equal(host.sessionId, initialSession)
+  await until(() => hostState?.lobby.phase === 'result', 'fall scored after the host returns')
+  assert.equal(hostState.seat, 0)
+  assert.equal(hostState.duel.fighters[0].active, false)
+  assert.equal(hostState.lobby.result, 1)
+  assert.equal(hostState.lobby.score[1], 1)
+  assert.deepEqual(hostState.lobby.occupied, [0,1])
+  assert.deepEqual(hostState.lobby.reconnecting, [])
+
+  host.send('continue', hostState.drop)
+  friend.send('continue', hostState.drop)
+  await until(bothPlaying, 'second round started')
+  const expiryToken = host.reconnectionToken
+  host.reconnection.enabled = false
+  host.connection.close(CloseCode.MAY_TRY_RECONNECT, 'test expired reservation')
+  await until(() => friendState.lobby.reconnecting.includes(0), 'second reservation began')
+  const started = performance.now()
+  for (let tries = 0; tries < 185 && friendState.lobby.reconnecting.length; tries++) await delay(100)
+  assert.ok(performance.now()-started >= 14400, 'reservation is held through grace')
+  assert.deepEqual(friendState.lobby.reconnecting, [])
+  assert.equal(friendState.lobby.host, 1)
+  assert.equal(friendState.lobby.phase, 'waiting')
+  assert.deepEqual(friendState.lobby.occupied, [1])
+  assert.ok(friendState.lobby.score.every(score => score === 0))
+  await assert.rejects(() => sdk.reconnect(expiryToken))
 })

@@ -1,10 +1,28 @@
-// Local only. Run a separate room process. Never add the lab to the public Vite inputs.
+// Private playtest launcher. Run the room process behind the lab's HTTP and WebSocket proxy.
 import {fork} from 'node:child_process'
 import {once} from 'node:events'
+import {networkInterfaces} from 'node:os'
 import {createServer, preview} from 'vite'
 
-const service = fork(new URL('../services/roughhouse/dist/main.js', import.meta.url))
-const endpoint = {host: '127.0.0.1', port: 5190, strictPort: true}
+const args=process.argv.slice(2)
+const hostIndex=args.indexOf('--host')
+const host=hostIndex<0 ? '127.0.0.1' : args[hostIndex+1]
+if (hostIndex>=0 && (!host || !Object.values(networkInterfaces()).flat()
+  .some(item=>item?.family==='IPv4' && item.address===host))) {
+  throw new Error('Choose one of this machine’s IPv4 addresses for --host.')
+}
+const endpoint = {
+  host, port: 5190, strictPort: true,
+  proxy: {
+    '/roughhouse-room': {
+      target:'http://127.0.0.1:2567', ws:true,
+      rewrite:path=>path.replace(/^\/roughhouse-room/,'')
+    }
+  }
+}
+const service = fork(new URL('../services/roughhouse/dist/main.js', import.meta.url), {
+  env:{...process.env,ROUGHOUSE_BROWSER_ORIGIN:'http://'+host+':5190'}
+})
 const config = {root: 'dev/roughhouse', configFile: false, publicDir: false}
 let page
 async function stop(code) {
@@ -20,7 +38,7 @@ try {
     once(service, 'message'),
     once(service, 'exit').then(() => { throw new Error('Room process stopped before startup') })
   ])
-  if (process.argv.includes('--preview')) {
+  if (args.includes('--preview')) {
     page = await preview({...config, preview: endpoint})
   } else {
     page = await createServer({

@@ -82,23 +82,36 @@ export class Spar {
 
   eliminate(seat:number, tick:number) {
     const fighter = this.fighters[seat]
-    this.releaseInput(seat)
-    this.toys.release(fighter.body, tick)
+    this.releasePossessions(seat, tick)
     fighter.body.setEnabled(false)
+  }
+
+  releasePossessions(seat:number, tick:number) {
+    const fighter = this.fighters[seat]
+    this.releaseInput(seat)
+    const toy = this.toys.heldBy(fighter.body)
+    if (toy !== null) {
+      this.toys.use({id:toy,action:'put',yaw:fighter.yaw+Math.PI,pitch:0},fighter.body)
+    }
+    // If a wall blocks the drop, let the toy return to its spawn.
+    this.toys.release(fighter.body, tick)
     if (seat === this.carrier || seat === this.carried) {
       const survivor = this.fighters[seat === this.carrier ? this.carried : this.carrier]
       animate(survivor, 'idle', this.tick)
+      animate(fighter, 'idle', this.tick)
       this.carrier = this.carried = -1
       this.grip = 0
     }
   }
 
   private bot(i:number) {
-    const f=this.fighters[i], p=f.body.translation(), q=this.fighters[1-i].body.translation()
+    const target=this.carried===i ? this.carrier : this.opponent(i)
+    if (target===undefined) return
+    const f=this.fighters[i], p=f.body.translation(), q=this.fighters[target].body.translation()
     const d=Math.hypot(q.x-p.x,q.z-p.z)
     const pace=d>.8 ? .54/d : 0
     if (this.carried===i) {
-      const heldFor=this.tick-this.fighters[1-i].since
+      const heldFor=this.tick-this.fighters[target].since
       this.drive(i,{x:heldFor<secureTicks ? 0 : Math.sin(this.tick*.25),z:0,jump:heldFor===secureTicks+23})
       if (heldFor===secureTicks+36) this.act(i,'push')
     } else if (this.carrier===i) {
@@ -292,7 +305,11 @@ export class Spar {
   snapshot(bot:boolean, seat=0) {
     const age=this.carrier<0 || (seat!==this.carrier && seat!==this.carried) ? -1 : this.tick-this.fighters[this.carrier].since
     return {bot,secure:age>=0 && age<secureTicks,raised:age>=raiseTicks,grip:age<0 ? 0 : Math.max(0,this.grip),close:this.opponent(seat,true)!==undefined,opponent:this.opponent(seat),
-      fighters:this.fighters.map(f=>({...f.body.translation(),grounded:f.grounded,
-        yaw:f.yaw,active:f.body.isEnabled(),held:this.toys.heldBy(f.body),nextStrike:f.nextStrike,motion:f.motion,age:this.tick-f.since,cooldown:Math.max(0,f.ready-this.tick)}))}
+      fighters:this.fighters.map(f=>{
+        const velocity=f.body.linvel()
+        return {...f.body.translation(),grounded:f.grounded,vx:velocity.x,vy:velocity.y,vz:velocity.z,
+          yaw:f.yaw,active:f.body.isEnabled(),held:this.toys.heldBy(f.body),nextStrike:f.nextStrike,
+          motion:f.motion,age:this.tick-f.since,cooldown:Math.max(0,f.ready-this.tick)}
+      })}
   }
 }

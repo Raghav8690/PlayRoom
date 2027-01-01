@@ -41,6 +41,8 @@ Put time and objective at top centre, stars and power near the sides. In Classic
 
 Use one landscape phone and one PC on separate connections to a private test service. Record both players’ viewpoints with fictional names. First establish a low-latency baseline. Then target **150 ms total round-trip latency**, measuring the actual result. Avoid adding 150 ms in each direction. No public load testing is needed.
 
+For the LAN baseline, use the [LAN launcher instructions](../../services/roughhouse/README.md#lan-playtest) and open the host PC's LAN URL on both devices. Add `?net=1` before creating the room so its invite carries the flag. Open **How to play** to read measured RTT and use **Download playtest log** on each device. Compare the round's `drop`, `tick`, `active`, `result` and `score` in the two exports. Seat and input acknowledgement are specific to each player. For the separate-network run, use an authorized private test endpoint that carries both HTTP and WebSocket traffic. The LAN launcher prepares the client and room path but does not provision the remote host.
+
 | Round | Task | Passing observation |
 | --- | --- | --- |
 | 1 | Join by invite, confirm colours, Ready and count down. Walk, turn and jump. | No pre-GO movement. Both clients see the same starts and similar jump heights. |
@@ -56,6 +58,8 @@ After each fall ask both friends separately **“What caused that fall?”** Rec
 | Build and ruleset | Device / browser / viewport | Mode / seats | RTT / jitter | Server step p95 | Frame times p50 / p95 | Corrections and cause | A / B explanations | Outcome |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | To fill | — | — | — | — | — | — | — | — |
+
+Automated baseline recorded in phase 08. The room tests use two socket clients with 75 ms added each way for one client. They compare poses and scores through a draw, three wins and a rematch, and check that duplicate jump and strike commands have no effect. A Chromium check used the LAN URL for the invite, movement, shove and log download. Record the physical phone and PC observations in the table before marking Test A complete.
 
 ## Release checks
 
