@@ -24,7 +24,7 @@ A crooked slice of pizza can look perfectly balanced. A cut through the middle o
 
 After one practice cut or five challenge cuts, offer the native share sheet, a copyable challenge URL and a downloadable 1080 × 1350 PNG. The image shows the actual final cut, its percentages, the overall score, the seed and game address. The link carries the target without the gesture coordinates. Scores are informal and unverified.
 
-Example challenge · `/games/perfect-cut/?v=1&mode=five&seed=12345&score=426.75`. The mode can also be `practice`. Seeds are unsigned 32-bit integers. Ignore invalid targets. Keep the shape order, geometry, generator and score rules stable within version 1.
+Example challenge · `/games/perfect-cut/?v=2&mode=five&seed=12345&score=426.75`. Version 2 uses the expanded 50-shape set. Version 1 links still use the original 30 shapes. The mode can also be `practice`. Seeds are unsigned 32-bit integers. Ignore invalid targets. Keep the shape order, geometry, generator and score rules stable within version 1.
 
 ## Controls and accessibility
 

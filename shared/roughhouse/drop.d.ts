@@ -2,8 +2,21 @@
 export type DropSnapshot = {
   tick: number
   duel?: Duel
+  lobby?: {
+    code: string
+    ready: boolean[]
+    occupied: number[]
+    capacity: number
+    phase: 'waiting' | 'countdown' | 'playing' | 'result'
+    countdown: number
+    elapsedSeconds: number
+    round: number
+    score: number[]
+    result: number | 'draw' | null
+    matchOver: boolean
+  }
   drop: number
-  seat: 0 | 1
+  seat: number
   x: number
   z: number
   stars: number
@@ -26,11 +39,13 @@ export type ToyAction = {action: 'pick' | 'throw' | 'put', id: number, yaw: numb
 export type FightAction = 'push' | 'lift' | 'strike'
 export type FighterPose = {
   x:number, y:number, z:number, yaw:number, grounded:boolean,
+  active:boolean,
   held:number|null
   nextStrike:'punch'|'kick'
   motion:'punch'|'kick'|'thrown'|'roll'|'idle'|'throw'|'push'|'hit'|'carry'|'held'|'escape'|'reach',
   age:number, cooldown:number
 }
 export type Duel = {
-  canLift:boolean, fighters:FighterPose[], secure:boolean, raised:boolean, grip:number, bot:boolean, close:boolean
+  canLift:boolean, fighters:FighterPose[], secure:boolean, raised:boolean, grip:number, bot:boolean, close:boolean,
+  opponent?:number
 }

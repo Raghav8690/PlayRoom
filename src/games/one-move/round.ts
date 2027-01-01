@@ -11,7 +11,7 @@ const radians=Math.PI/180
 export type Point={x:number,y:number}
 export type Piece={
   body:MatterJS.BodyType
-  kind:'domino'|'spring'|'rail'|'marble'
+  kind:'domino'|'spring'|'roller'|'bumper'|'rail'|'marble'
   width:number
   height:number
   color:number
@@ -93,7 +93,7 @@ export class Round {
     const add=(piece:Piece)=>{
       this.pieces.push(piece)
       World.add(this.engine.world,piece.body)
-      if(piece.kind==='spring'||piece.kind==='domino'){
+      if(piece.kind==='spring'||piece.kind==='domino'||piece.kind==='roller'){
         this.targets.set(piece.body,piece)
         Sleeping.set(piece.body,true)
       }
@@ -109,6 +109,10 @@ export class Round {
     }
     const offset=HEIGHT-582
     for(const [x,y,width,tilt] of board.ramps) rail(x,y+offset,width,tilt)
+    for(const [x,y] of board.bumpers??[]){
+      const body=Bodies.circle(x,y+offset,radius,{isStatic:true,friction:0,restitution:1.03})
+      add({body,kind:'bumper',width:radius*2,height:radius*2,color:0})
+    }
     board.rows.forEach((row,j)=>{
       const y=190+offset+124*j
       for(const group of row.matchAll(/[^ ]+/g)){
@@ -123,6 +127,9 @@ export class Round {
         } else if(cell==='*'){
           const body=Bodies.circle(x,y-radius,radius,{restitution:.8,friction:.1,density:.002})
           add({body,kind:'spring',width:radius*2,height:radius*2,color:0})
+        } else if(cell==='o'){
+          const body=Bodies.circle(x,y-radius,radius,{restitution:.46,friction:.15,density:.0068})
+          add({body,kind:'roller',width:radius*2,height:radius*2,color:0})
         }
       }
     })

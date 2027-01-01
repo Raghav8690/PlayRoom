@@ -12,8 +12,9 @@ function play(index,angle,seed=0) {
   return round
 }
 
-test('each of the ten One Move boards has a winning shot and scores each target just once',()=>{
-  const winners=[44,18,288,174,138,0,132,42,84,6]
+test('each of the 30 One Move boards has a winning shot and scores each target just once',()=>{
+  const winners=[44,18,288,174,138,0,132,42,84,6,
+    120,120,240,120,36,98,70,276,122,338,86,276,28,36,286,2,156,22,72,58]
   assert.equal(boards.length,winners.length)
   let timedOut=false,settled=false
   for(const [index,angle] of winners.entries()) {
@@ -83,6 +84,10 @@ test('the marble banks off the ceiling and the preview follows its return',()=>{
 test('the same seed repeats, star impulses vary across seeds and a shot can miss the goal',()=>{
   const first=play(0,boards[0].aim)
   assert.deepEqual(first.hits,play(0,boards[0].aim).hits)
+  const bumperBoard=new Round(10)
+  assert(bumperBoard.pieces.some(piece=>piece.kind==='bumper' && piece.body.isStatic))
+  const rollerBoard=new Round(11)
+  assert(rollerBoard.pieces.some(piece=>piece.kind==='roller' && !piece.body.isStatic))
   const different=play(0,boards[0].aim,24681357)
   assert.deepEqual(first.hits[0],different.hits[0])
   assert.notDeepEqual(first.hits,different.hits)
@@ -100,6 +105,8 @@ test('challenge links carry one board and optional score and reject invalid valu
   assert.equal(challenge('?v=2&board=7&seed=4294967296').seed,undefined)
   assert.deepEqual(read(0,0),{index:0,target:0})
   assert.deepEqual(read(3),{index:3,target:undefined})
+  assert.deepEqual(read(29),{index:29,target:undefined})
+  assert.deepEqual(challenge('?v=2&board=31'),{index:0,target:undefined})
   for(const query of ['?board=2','?v=3&board=2','?v=1&board=2&board=1','?v=1&board=11']) {
     assert.deepEqual(challenge(query),{index:0,target:undefined})
   }

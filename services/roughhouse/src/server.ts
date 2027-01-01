@@ -1,6 +1,6 @@
 import {Server, matchMaker} from '@colyseus/core'
 import {WebSocketTransport} from '@colyseus/ws-transport'
-import {DropRoom, browserOrigin, allowed} from './room.js'
+import {DropRoom, PrivateSparRoom, browserOrigin, allowed} from './room.js'
 import {physicsReady} from './physics.js'
 
 export async function startServer(port: number) {
@@ -13,6 +13,7 @@ export async function startServer(port: number) {
   })
   const server = new Server({transport, greet: false})
   server.define('drop_test', DropRoom)
+  server.define('private_spar', PrivateSparRoom)
   // Propagate a busy port to the local launcher instead of starting an unusable page.
   try {
     await Promise.race([

@@ -65,7 +65,7 @@ export function addToys(scene:T.Scene) {
   function render(sample: DropSnapshot, t:number, centre:T.Vector3, yaw:number, pitch:number) {
     props.forEach((mesh,id)=>{
       const p=sample.props[id]
-      const rival=sample.duel?.fighters[1-sample.seat]
+      const rival=sample.duel?.fighters.find((fighter, seat)=>seat!==sample.seat && fighter.active && fighter.held===id)
       mesh.visible=!!p || sample.held===id || rival?.held===id
       if (sample.held===id) {
         mesh.position.copy(centre)

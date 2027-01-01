@@ -61,6 +61,28 @@ kbd {border:2px solid;border-radius:7px;padding:2px 7px;font:900 14px 'Nunito Va
 .meter {display:flex;justify-content:space-between;background:#ece6ff;padding:9px 12px;border-radius:12px}
 .game-dialog,.problem {color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:24px;box-shadow:0 6px var(--ink);padding:22px;width:min(430px,92vw)}
 .problem {position:absolute;top:46%;left:50%;transform:translate(-50%,-50%);text-align:center}
+footer[hidden] {display:none}
+.room-lobby {max-height:64dvh;overflow:auto;z-index:1;padding:clamp(10px,3vh,22px)}
+.room-lobby p {margin:.55em 0}
+.room-lobby p:empty {display:none}
+.room-scores {display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding:0;list-style:none}
+.room-scores li {margin:0;background:#ece6ff;border-radius:10px;padding:4px 8px}
+.room-actions {display:flex;align-items:end;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.room-actions label {flex:1 1 150px;text-align:left}
+.room-lobby input,.room-actions input {
+  width:100%;padding:9px;border:2px solid var(--ink);border-radius:10px;
+  background:white;color:inherit;font:inherit;
+}
+.room-actions input {display:block;margin-top:4px}
+.round-clock {
+  position:absolute;left:50%;top:17%;transform:translateX(-50%);pointer-events:none;
+  color:white;background:#241952e8;border-radius:12px;padding:4px 12px;
+  font-variant-numeric:tabular-nums;
+}
+@media (max-width:600px) {
+  .actions .mode {min-height:44px;font-size:.75rem;padding:6px 8px}
+  .round-clock {top:105px}
+}
 .game-dialog::backdrop {background:#141339a0}
 .dialog-heading {justify-content:space-between}
 .dialog-heading button,.problem button {background:#ffdc56}

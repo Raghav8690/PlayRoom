@@ -5,6 +5,15 @@ export const seats = [
   {name:'Tangerine', colour:'#ff9a1f', x:-1.42},
   {name:'Sky', colour:'#4fd8ff', x:1.42}
 ] as const
+export const roomSeats = [
+  {...seats[0], z: 0}, {...seats[1], z: 0},
+  {name:'Berry', colour:'#ff629e', x:-2.9, z:-1.65},
+  {name:'Lime', colour:'#a8eb46', x:2.9, z:-1.65},
+  {name:'Grape', colour:'#b581ff', x:-2.9, z:1.65},
+  {name:'Lemon', colour:'#ffde48', x:2.9, z:1.65},
+  {name:'Mint', colour:'#47e2b0', x:0, z:-2.45},
+  {name:'Cherry', colour:'#ff5555', x:0, z:2.45}
+] as const
 export type Piece = {
   kind: 'rail' | 'step' | 'post' | 'drum' | 'pool'
   x: number

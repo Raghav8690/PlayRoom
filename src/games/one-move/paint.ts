@@ -69,12 +69,26 @@ function spring(c:Pen) {
   c.stroke()
 }
 
+function roller(c:Pen) {
+  dot(c,0,0,radius,'#617da5',2.5)
+  dot(c,-1,-2,11,'#bfe3ff')
+  box(c,-11,-3,22,7,2,'#476183')
+  for(const x of [-6,6]) dot(c,x,.5,2,'#e7f4ff')
+}
+
+function bumper(c:Pen) {
+  dot(c,0,0,radius,'#7affda',2.5)
+  dot(c,0,0,10,'#087967')
+  dot(c,0,0,5,'#dcfff6')
+  for(const x of [-11,11]) dot(c,x,-5,1.7,cream)
+}
+
 // Stop the dotted guide at first contact, including sloped rails.
 function touches({x,y}:Point,p:Piece,r:number) {
   if(p.kind==='marble') return false
   const {position,angle}=p.body
   const dx=x-position.x,dy=y-position.y
-  if(p.kind==='spring') return Math.hypot(dx,dy)<=r+p.width/2
+  if(p.kind==='spring'||p.kind==='roller'||p.kind==='bumper') return Math.hypot(dx,dy)<=r+p.width/2
   const u=dx*Math.cos(angle)+dy*Math.sin(angle)
   const v=dy*Math.cos(angle)-dx*Math.sin(angle)
   return Math.hypot(Math.max(0,Math.abs(u)-p.width/2),Math.max(0,Math.abs(v)-p.height/2))<=r
@@ -132,6 +146,8 @@ export function paint(c:Pen,round:Round,angle:number,trail:Point[],reduce:boolea
       case 'domino': domino(c,p);break
       case 'rail': rail(c,p.width,p.height);break
       case 'spring': spring(c);break
+      case 'roller': roller(c);break
+      case 'bumper': bumper(c);break
       case 'marble': drawFace(c,face);break
     }
     c.restore()

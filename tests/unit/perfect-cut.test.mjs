@@ -38,8 +38,8 @@ test('taps, misses, edge runs, tangents and unfinished swipes cost no turn',()=>
     [[NaN,0],[100,100]]]) assert.equal(cut(square,a,b),null)
 })
 
-test('the 30 practice shapes have unique names, no edge crossings and playable interiors',()=>{
-  assert.equal(new Set(shapes.map(s=>s.name)).size,30)
+test('the 50 practice shapes have unique names, no edge crossings and playable interiors',()=>{
+  assert.equal(new Set(shapes.map(s=>s.name)).size,50)
   const cross=([x,y],[u,v],[p,q])=>(u-x)*(q-y)-(v-y)*(p-x)
   shapes.forEach(({points},index)=>{
     assert.deepEqual(deal(index,true),[shapes[index]])
@@ -64,19 +64,24 @@ test('the 30 practice shapes have unique names, no edge crossings and playable i
 test('a shared seed reproduces all five distinct daily shapes and the target',()=>{
   const url=new URL(path(20261215,false,421.2351),'https://example.org')
   const parsed=challenge(url.search)
-  assert.deepEqual(parsed,{seed:20261215,single:false,target:421.24})
+  assert.deepEqual(parsed,{seed:20261215,single:false,target:421.24,version:2})
   assert.equal(challenge('?v=1&seed=12345').seed,12345)
-  const run=deal(parsed.seed,false)
+  const run=deal(parsed.seed,false,parsed.version)
   assert.equal(new Set(run.map(s=>s.name)).size,5)
   assert.deepEqual(run,deal(20261215,false))
   assert.notDeepEqual(run,deal(20261216,false))
+  const old=challenge('?v=1&mode=five&seed=12345&score=1.00')
+  assert.equal(path(old.seed,old.single,old.target,old.version),
+    '/games/perfect-cut/?v=1&mode=five&seed=12345&score=1.00')
+  assert.deepEqual(deal(49,true,1),[shapes[19]])
+  assert.deepEqual(deal(49,true,2),[shapes[49]])
   for(const shape of run) assert(shape.points.flat().every(n=>n>=63 && n<=337))
-  assert.deepEqual(challenge('?v=1&mode=practice&seed=0&score=100.00'),{seed:0,single:true,target:100})
+  assert.deepEqual(challenge('?v=1&mode=practice&seed=0&score=100.00'),{seed:0,single:true,target:100,version:1})
 })
 
 test('invalid challenge parameters cannot import a target or an out-of-range seed',()=>{
-  for(const params of ['v=2&seed=0','v=1&seed=-1','v=1&seed=1&seed=2','v=1&seed=4294967296']) {
-    assert.deepEqual(challenge('?mode=practice&score=50.00&'+params),{single:false,seed:dailySeed(),target:undefined})
+  for(const params of ['v=3&seed=0','v=1&seed=-1','v=1&seed=1&seed=2','v=1&seed=4294967296']) {
+    assert.deepEqual(challenge('?mode=practice&score=50.00&'+params),{single:false,seed:dailySeed(),target:undefined,version:2})
   }
   for(const value of ['100.01','NaN','12.00&score=14.00']) {
     assert.equal(challenge('?v=1&mode=practice&seed=0&score='+value).target,undefined)

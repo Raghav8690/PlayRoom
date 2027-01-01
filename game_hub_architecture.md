@@ -153,7 +153,7 @@ Follow the [priority list](viral_solo_web_games%20%281%29.md). Keep Fake Expert 
 | --- | --- | --- |
 | P0 | Escape Your Past | Validate the ghost mechanic, then ship retry and seeded sharing. |
 | P1 | Perfect Cut | Playtest the static prototype and compare daily scores on different devices. |
-| P2 | One Move | Playtest all ten boards, touch controls and score challenges. |
+| P2 | One Move | Playtest all 30 boards, touch controls and score challenges. |
 | P2 | The Game Is Lying | Next on the shortlist. |
 | P3 | Something Has Changed, Escape the Algorithm, One Second, The Floor Is Disappearing | Backlog. Provision no infrastructure yet. |
 
